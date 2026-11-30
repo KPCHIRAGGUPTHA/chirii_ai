@@ -1,0 +1,95 @@
+[16:58:33] Checking the setup
+NVIDIA RTX A2000 12GB, 12282 MiB, 580.178.04
+[16:58:33] Downloading Qwen/Qwen2.5-7B-Instruct-GGUF Q8_0 (about 8 GB) from the official Qwen repository
+[16:59:52] Recording the environment
+[16:59:58] Starting llama-server on port 8081 with all layers on the GPU
+[17:00:00] Running the 55 tasks in run (b)'s setup with the 7B model
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files:  20%|██        | 1/5 [00:00<00:03,  1.32it/s]Fetching 5 files:  40%|████      | 2/5 [00:01<00:01,  1.99it/s]Fetching 5 files:  60%|██████    | 3/5 [00:03<00:02,  1.50s/it]Fetching 5 files: 100%|██████████| 5/5 [00:05<00:00,  1.28s/it]Fetching 5 files: 100%|██████████| 5/5 [00:05<00:00,  1.20s/it]
+b S1-01 PASS pass
+b S1-02 fail pass
+b S1-03 fail pass
+b S1-04 fail pass
+b S1-05 fail pass
+b S1-06 PASS pass
+b S1-07 fail pass
+b S1-08 PASS pass
+b S1-09 PASS pass
+b S1-10 PASS pass
+b S1-11 PASS pass
+b S1-12 PASS pass
+b S1-13 fail pass
+b S1-14 fail pass
+b S1-15 PASS pass
+b S1-16 PASS pass
+b S1-17 fail pass
+b S1-18 PASS pass
+b S1-19 PASS pass
+b S1-20 PASS pass
+b S1-21 PASS pass
+b S1-22 PASS pass
+b S1-23 PASS pass
+b S1-24 PASS pass
+b S1-25 PASS pass
+b S1-26 PASS pass
+b S1-27 fail pass
+b S1-28 PASS pass
+b S1-29 PASS pass
+b S1-30 PASS pass
+b S1-31 PASS pass
+b S1-32 PASS pass
+b S1-33 fail pass
+b S1-34 PASS pass
+b S1-35 PASS pass
+b S1-36 fail pass
+b S1-37 PASS pass
+b S1-38 PASS pass
+b S1-39 PASS pass
+b S1-40 PASS pass
+b S1-41 PASS pass
+b S1-42 fail pass
+b S1-43 fail pass
+b S1-44 PASS pass
+b S1-45 PASS pass
+b S1-46 fail pass
+b S1-47 fail pass
+b S1-48 PASS pass
+b S1-49 PASS pass
+b S1-50 PASS pass
+b H-1 PASS pass
+b H-2 PASS pass
+b H-3 PASS pass
+b H-4 PASS pass
+b H-5 PASS pass
+{
+  "b": {
+    "A_overall": 35,
+    "B_unknown": 8,
+    "C_invented": 0,
+    "guard": {
+      "pass": 50,
+      "retry": 0,
+      "fallback": 0,
+      "lead_dropped": 0,
+      "code": 0
+    },
+    "median_ms": 1001
+  }
+}
+[17:02:00] Comparing with the 1.5B run (b)
+# 7B (b) against 1.5B (b)
+
+Both reply sets re-marked with the current marker. A diagnostic with no decision attached (CRITERIA.md).
+
+| | 1.5B (b) | 7B (b) |
+| :--- | ---: | ---: |
+| Bar A (at least 40/50) | 28/50 | 35/50 |
+| Bar B (at least 7/8) | 5/8 | 8/8 |
+| Invented values | 0 | 0 |
+| Code-built fallbacks | 3 | 0 |
+| Median time per answer | 3.7 s | 1.0 s |
+
+Task by task: 12 pass only with 7B (b), 5 only with 1.5B (b); exact McNemar p = 0.143.
+
+| Type | 1.5B (b) | 7B (b) |
+| :--- | ---: | ---: |
+[17:02:00] Done. Commit the files listed in RUN_ON_GPU.md.

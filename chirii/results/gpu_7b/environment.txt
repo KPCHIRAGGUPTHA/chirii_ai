@@ -1,0 +1,9 @@
+date: 2026-11-28T16:59:52+05:30
+repo commit: cf29dc949742cd69a56d1234dfa649e4cb5b4e08
+llama-server: version: 1.0.0-dev (build 12359, commit b1b770d) built with GNU 15.3.0 for Linux x86_64 
+model repo revision: bb5d59e06d9551d752d08b292a50eb208b07ab1f
+model files (sha256):
+26e30cb4559f0d9e9e11f34d351292af6f42199ce3fa742b5e7c5af4bc35b0f0  /home/score/chirag_work/chirii_poc/models/qwen7b/qwen2.5-7b-instruct-q8_0-00001-of-00003.gguf
+e93856ce0cb05d5abd698eb439c0fea3acd412d9040f5ab7d2d4d088add5287d  /home/score/chirag_work/chirii_poc/models/qwen7b/qwen2.5-7b-instruct-q8_0-00002-of-00003.gguf
+8f29c0e4173d4d92d35c52a7c5807c34a3edfe6bb078ea785d145b7d88c16e44  /home/score/chirag_work/chirii_poc/models/qwen7b/qwen2.5-7b-instruct-q8_0-00003-of-00003.gguf
+NVIDIA RTX A2000 12GB, 12282 MiB, 580.178.04

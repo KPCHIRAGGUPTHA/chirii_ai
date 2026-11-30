@@ -1,0 +1,15 @@
+{
+  "b": {
+    "A_overall": 35,
+    "B_unknown": 8,
+    "C_invented": 0,
+    "guard": {
+      "pass": 50,
+      "retry": 0,
+      "fallback": 0,
+      "lead_dropped": 0,
+      "code": 0
+    },
+    "median_ms": 1001
+  }
+}

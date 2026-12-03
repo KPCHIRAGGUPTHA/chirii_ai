@@ -4,6 +4,10 @@ whether it matches what the marker reads. It never changes the file: the tasks' 
 owner's (chirii/CRITERIA.md, "Held-out set: authorship, freeze and scoring").
 
     python -m chirii.eval.check_heldout_format [path]
+    python -m chirii.eval.check_heldout_format chirii/eval/f1_tasks.jsonl     # the fresh set F1 (S6b)
+
+A file whose name starts with "f1" is checked as F1 (20 tasks, F-01 … F-20, the mix in chirii/eval/F1_SPEC.md);
+any other file as the held-out set (30 tasks, H-01 … H-30).
 
 Errors mean the marker or the runner cannot use a task as written. Warnings point at rules a right answer could not
 pass (a needed date or amount that is in no item and not in `allow`); they are for the owner to judge.
@@ -160,7 +164,22 @@ def task_problems(task: Dict[str, Any]) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
-def check(path: Path) -> Tuple[List[str], List[str]]:
+# The sets this check knows: how many tasks, the id letter, and how many tasks of each type (chirii/PLAN.md, S6b).
+SETS = {
+    "heldout": {"prefix": "H", "per_type": {kind: 5 for kind in TYPES}, "per_person": 6},
+    "f1": {"prefix": "F", "per_type": {"lookup": 3, "date_window": 3, "plan": 4, "unknown": 3, "semantic": 4, "update": 3},
+           "per_person": 4},
+}
+
+
+def set_for(path: Path) -> str:
+    """f1_tasks.jsonl is checked as F1; anything else as the held-out set."""
+    return "f1" if path.name.lower().startswith("f1") else "heldout"
+
+
+def check(path: Path, name: str = "heldout") -> Tuple[List[str], List[str]]:
+    spec = SETS[name]
+    count = sum(spec["per_type"].values())
     errors, warnings, tasks = [], [], []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
@@ -169,16 +188,27 @@ def check(path: Path) -> Tuple[List[str], List[str]]:
             tasks.append(json.loads(line))
         except json.JSONDecodeError as e:
             errors.append(f"line {n}: not valid JSON ({e.msg})")
-    if len(tasks) != 30:
-        errors.append(f"{len(tasks)} tasks, not 30")
+    if len(tasks) != count:
+        errors.append(f"{len(tasks)} tasks, not {count}")
     ids = [t.get("id") for t in tasks]
-    if ids != [f"H-{i:02d}" for i in range(1, len(tasks) + 1)]:
-        errors.append("ids must be H-01 … H-30 in order")
+    if ids != [f"{spec['prefix']}-{i:02d}" for i in range(1, len(tasks) + 1)]:
+        errors.append(f"ids must be {spec['prefix']}-01 … {spec['prefix']}-{count:02d} in order")
+    order = [TYPES.index(t["type"]) for t in tasks if t.get("type") in TYPES]
+    if order != sorted(order):
+        errors.append(f"tasks must be grouped by type in the order {', '.join(TYPES)}")
     pairs = Counter((t.get("type"), t.get("persona")) for t in tasks)
+    every_pair = all(n == len(PERSONAS) for n in spec["per_type"].values())
     for kind in TYPES:
         for person in PERSONAS:
-            if pairs[(kind, person)] != 1:
+            if every_pair and pairs[(kind, person)] != 1:
                 errors.append(f"{kind} x {person}: {pairs[(kind, person)]} tasks, not 1")
+            elif not every_pair and pairs[(kind, person)] > 1:
+                errors.append(f"{kind} x {person}: {pairs[(kind, person)]} tasks, not at most 1")
+    if not every_pair:
+        kinds, people = Counter(t.get("type") for t in tasks), Counter(t.get("persona") for t in tasks)
+        errors += [f"{kind}: {kinds[kind]} tasks, not {n}" for kind, n in spec["per_type"].items() if kinds[kind] != n]
+        errors += [f"{person}: {people[person]} tasks, not {spec['per_person']}" for person in PERSONAS
+                   if people[person] != spec["per_person"]]
     for t in tasks:
         e, w = task_problems(t)
         errors += e
@@ -189,9 +219,10 @@ def check(path: Path) -> Tuple[List[str], List[str]]:
 def main(argv: List[str]) -> int:
     path = Path(argv[0]) if argv else PATH
     if not path.exists():
-        print(f"{path} does not exist yet: copy the task writer's heldout_tasks.jsonl there first.")
+        print(f"{path} does not exist yet: copy the task writer's file there first.")
         return 1
-    errors, warnings = check(path)
+    print(f"Checking {path.name} as the {set_for(path)} set.")
+    errors, warnings = check(path, set_for(path))
     for e in errors:
         print("ERROR  ", e)
     for w in warnings:

@@ -85,6 +85,10 @@ The program checks the reply text against the task's `rules`:
 - Chirii shows a list of more than 12 lines as a summary (how many, the dates spanned, the first 5 entries in date
   order, the totals, "…and N more"); what is shown first is what is marked. If a task's right answer is a long list,
   write `must_include` for what the summary must contain (the first entries and the total), not for every entry.
+- *(Added 3 December 2026, after held-out 1 was run, for later sets only; owner's decision.)* A plan for a day may end
+  with a line such as "Coming up tomorrow (Sunday 23 May): Shruti's wedding at 9:15 am", naming the next day's
+  things and clearly labelled as tomorrow. That line is correct. So in a `plan` task, **do not put the time or date of
+  anything on the day after the asked day in `must_not`**. Things on other days may still go in `must_not`.
 
 ## File format
 

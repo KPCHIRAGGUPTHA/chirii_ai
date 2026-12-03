@@ -49,10 +49,19 @@ and pushes the results; the laptop pulls them.
 
 ## Schedule from 3 December 2026
 
-> **O1–S9 below were approved on 3 December. The order and dates in this table, and the S6b and S7 plans, are
-> PROPOSED (3 December, after the held-out result) for the owner's approval. Nothing here is built.** Each stage's
-> development tests and pass bars are written and committed **before** that stage is built, and the results are
-> reported against them once.
+> **Approved by the owner on 3 December, as written** (O1–S9 first; then the order, the dates and the S6b and S7
+> plans, after the held-out result). Each stage's development tests and pass bars are written and committed
+> **before** that stage is built, and the results are reported against them once.
+
+**Owner's decisions on approval (3 Dec):**
+- **F1 mix:** weighted towards plan, semantic and update, as proposed (lookup 3, date window 3, plan 4, not in memory
+  3, semantic 4, update 3). Report F1 per type, and **do not compare F1's overall percentage directly with held-out
+  1** (a different size and mix).
+- **S6b adds no rules for the three model-caused types;** they are left to S7.
+- **The "Coming up tomorrow" note** is added to the spec now, before F1 is written (`HELDOUT_SPEC.md`, `F1_SPEC.md`).
+- **GSM8K:** 256 new tokens on both sides, as `CRITERIA.md` says.
+- **S7 data check:** the builder checks the 100-example sample, and the owner also checks 20 of them before training
+  starts.
 
 **Order (owner, 3 Dec):** the held-out result (19/30 at `s6-final`) triggered S7 under the rule, so the order is S6b code
 fixes, then S7, then O1/O2. The held-out run at `s6-final` stays the result for that tag and is never rerun.

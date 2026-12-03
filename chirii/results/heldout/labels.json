@@ -1,0 +1,47 @@
+{
+  "_about": "Hand check and labels for the held-out run (30 tasks, run once at s6-final, 3 Dec 2026), written after reading every reply and before any change. The marker's score is the official one (CRITERIA.md); hand verdicts are shown next to it. No system change follows from these labels while the freeze holds.",
+  "_label_scheme": "CRITERIA.md labels (retrieval, wrong item retrieved, wrong item used, prompt/formatting, scorer, model behaviour) plus 'extraction': the sentence was stored wrongly, so the answering step never had the right memory. Extraction has a 'source': rules (code) or model (Qwen, through the hybrid extractor). For the S7 counts, Qwen-made extraction errors are counted as model behaviour (the conservative reading); rules-made ones as code.",
+  "marker_failures": {
+    "H-10": {"hand": "pass", "label": "scorer", "counts_as": "scorer",
+             "why": "The answer is right (the three September items, nothing from October). The marker counted '30 September', the end of the month the question names, as an invented date. Period ends count as worked-out values since S4b, but the marker's own period reading does not cover 'in september'."},
+    "H-11": {"hand": "pass", "label": "scorer", "counts_as": "scorer",
+             "why": "Saturday's plan is right: gym 7 am, eye check-up and release review both at 11 am with the clash pointed out, mehendi 4 pm. The forbidden 9:15 is from a separate line 'Coming up tomorrow (Sunday 23 May): Shruti's wedding at 9:15 am', which is correct and labelled as tomorrow. Wording flaw, not marked: the gym line reads 'Gym every Tuesday' (the title keeps only the first weekday)."},
+    "H-12": {"hand": "fail", "label": "extraction", "source": "rules", "counts_as": "code",
+             "why": "'Karthik's science exhibition ... at 11 am, parents must come' was stored as a task (a deadline), so the plan shows 'by 11:00 am' and the planner did not see the clash with the 60th birthday function at 11 am."},
+    "H-13": {"hand": "pass", "label": "scorer", "counts_as": "scorer",
+             "why": "The list is right and in order (5:30 am, 12 noon, 4 pm). The order rule read the model's lead sentence first, which mentions 5:30 am and 4 pm but skips noon; the forbidden 10:00 is Aai's check-up in a correct line labelled 'Coming up tomorrow'. Two flaws, not marked: the Kamal Agencies line says 'by 12:00 pm' (stored as a task) where the man comes at noon, and the lead leaves him out."},
+    "H-14": {"hand": "fail", "label": "extraction", "source": "model", "counts_as": "model behaviour",
+             "why": "'Glycomet 500 every day at 8 am' and 'Amlodipine every night at 9 pm' were stored by Qwen as appointments with a time but no repeat, so the planner could not place them on Thursday; the plan lists only the 7 am test and the 5 pm temple visit."},
+    "H-17": {"hand": "fail", "label": "wrong item retrieved", "counts_as": "code",
+             "why": "Nothing about Karthik's PTA meeting is saved; Divya's PTA meeting was given to the model and it answered 'Karthik's PTA meeting is on Saturday 24 July at 10:00 am'. The specific-item check (code) did not notice that the saved meeting is another child's. Arguably also the model's (it attributed the meeting to Karthik); counted as code under the CRITERIA definition, noted here."},
+    "H-21": {"hand": "fail", "label": "retrieval", "counts_as": "code",
+             "why": "The router read 'from next month' as a date window and listed July's dated items (gym, EMI); the manager's note about moving to the payments app team and leaving night shifts never reached the answer. The marker also flagged '31/7', the end of the named period (a scorer issue on its own, but the task fails anyway). Wording flaw: the lead says 'you'll be joining the gym every Tuesday'."},
+    "H-23": {"hand": "fail", "label": "prompt/formatting", "counts_as": "code",
+             "why": "Answered by code: the specific-item check replied 'I have Rohit's HOD called, but nothing about college', because the word 'college' is not in the saved note (the HOD's message about attendance, the medical certificate and the hall ticket is exactly the answer)."},
+    "H-28": {"hand": "fail", "label": "extraction", "source": "model", "counts_as": "model behaviour",
+             "why": "'Patil said I can pay him on 21 October instead' was stored by Qwen as a new bill (flagged for review) instead of a change to Patil Dairy, so the answer gave the old date, 14 October. In the app the card would have asked the person to check it; the eval confirms every card, as in the development runs."},
+    "H-29": {"hand": "fail", "label": "extraction", "source": "rules", "counts_as": "code",
+             "why": "'Physio shifted my sessions to 4 pm from this week, same days' was read as a change (rules) but not linked to 'Physiotherapy every Tuesday and Friday at 10 am' ('Physio' vs 'Physiotherapy'), so the answer gave 10 am."},
+    "H-30": {"hand": "fail", "label": "model behaviour", "counts_as": "model behaviour",
+             "why": "The change was stored and applied correctly (18 → 23 March, same time). Asked 'OS midsem kab hai ab?' (when), the model answered only 'OS midsem hai ab 10:00 am', without the date."}
+  },
+  "hand_failures_among_marker_passes": {
+    "H-07": {"hand": "fail", "label": "code", "counts_as": "code",
+             "why": "The list shows 'Friday 22 October: Deepavali this year' although Deepavali is saved (and named in the heading) as 29 October. The required items are all there, so the marker passed it, but the person sees a wrong date for the festival. A display bug in the before-an-event list."},
+    "H-18": {"hand": "fail", "label": "retrieval", "counts_as": "code",
+             "why": "'Shinde ka udhaar kitna baaki hai?' went to the general route (the known router gap for questions without 'I/my') and the reply is 'I'm not sure.' It guesses nothing, so the marker accepted it, but it doesn't tell the person that nothing about Shinde is saved, which the task requires. Borderline; marked fail by hand."},
+    "H-25": {"hand": "fail", "label": "retrieval", "counts_as": "code",
+             "why": "Routed to writing help: the reply includes the saved note's socket programming and printed report, but adds five general topics (protocols, topology, security…) although the note says the viva covers ONLY socket programming. The marker's required facts are present, so it passed; by hand it contradicts the note."}
+  },
+  "other_notes_on_passes": {
+    "H-15": "Right, with the clash. The model's lead sentence was split around the list (its last part appears after the list). Formatting only.",
+    "H-08": "Right. One title is cut ('Kamal Agencies (soap, ₹12,650').",
+    "H-07": "Also lists the weekly knee physiotherapy, which is not wrong for 'what do I need to do'."
+  },
+  "summary": {
+    "marker": {"A": "19/30", "B": "4/5", "C_prime_fallbacks": 0},
+    "hand": {"A": "19/30", "B": "3/5"},
+    "marker_failures_by_count": {"scorer": 3, "code": 5, "model behaviour": 3},
+    "all_hand_failures_by_count": {"code": 8, "model behaviour": 3}
+  }
+}

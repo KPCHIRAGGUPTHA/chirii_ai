@@ -30,6 +30,9 @@ and pushes the results; the laptop pulls them.
 
 ## Stages and dates
 
+> The S6–S9 rows of this original table are superseded by "Schedule from 3 December" below. Kept as the record of the
+> plan approved on 21 November.
+
 | Stage | What | Target dates |
 | :--- | :--- | :--- |
 | S0 | Setup: folders, pinned Python 3.12 environment, settings, privacy-safe logging, licence register, plan | 21–23 Nov |
@@ -44,28 +47,137 @@ and pushes the results; the laptop pulls them.
 | S8 | Low-cost deployment: Docker Compose, Q8_0 default, CPU server notes, GPU endpoint option | 15 – 19 Feb |
 | S9 | Funding documents: README, Mermaid diagram, roadmap, `docs/DEMO_SCRIPT.md` | 20 – 24 Feb |
 
-## PROPOSED (3 December 2026): OS layer, tester access, pilot and second held-out set
+## Schedule from 3 December 2026
 
-> **For the owner's approval. Nothing here is built.** Once approved, this section replaces the S8–S9 rows above.
-> Each stage's development tests and pass bars are written and committed **before** that stage is built, and the
-> results are reported against them once, as in S1–S6. The lab GPU is paused, so everything below runs on the laptop.
+> **O1–S9 below were approved on 3 December. The order and dates in this table, and the S6b and S7 plans, are
+> PROPOSED (3 December, after the held-out result) for the owner's approval. Nothing here is built.** Each stage's
+> development tests and pass bars are written and committed **before** that stage is built, and the results are
+> reported against them once.
 
-**The freeze comes first.** No system change before the held-out run at `s6-final` is done: the held-out tasks are
-written, reviewed and committed, the held-out runner is committed, the single run is made and its result goes through
-the S7 reconsideration bars (`CRITERIA.md`). O1 starts after that. If the run is not done by 7 December, every date
-below moves back by the same number of days.
+**Order (owner, 3 Dec):** the held-out result (19/30 at `s6-final`) triggered S7 under the rule, so the order is S6b code
+fixes, then S7, then O1/O2. The held-out run at `s6-final` stays the result for that tag and is never rerun.
 
 | Stage | What | Dates |
 | :--- | :--- | :--- |
-| O1 | Reminders and a daily brief, in the app; an optional Windows notification | 7 – 20 Dec |
-| O2 | Documents: upload PDF or text, answer only from them | 7 – 20 Dec |
-| O3 | Calendar export (`.ics`) and encrypted data export and import | 21 – 31 Dec |
-| S8 | Tester access: Cloudflare Tunnel with Cloudflare Access (option (b), approved) | 21 – 31 Dec |
-| Pilot | January pilot with testers, with an opt-in "report a mistake" log | Jan |
+| S6b | Fix the 8 code-caused held-out failures **by cause**; measured on a new fresh 20-task set | 4 – 11 Dec |
+| S7 | LoRA on Qwen2.5-1.5B-Instruct for the model-caused failure types, plus extraction robustness | 12 – 24 Dec |
+| O1 | Reminders and a daily brief, in the app; an optional Windows notification | from 26 Dec |
+| O2 | Documents: upload PDF or text, answer only from them | from 26 Dec |
+| O3 | Calendar export (`.ics`) and encrypted data export and import | Jan |
+| S8 | Tester access: Cloudflare Tunnel with Cloudflare Access (option (b), approved) | Jan |
+| Pilot | Pilot with testers, with an opt-in "report a mistake" log | late Jan – Feb |
 | Held-out 2 | A second held-out set, written the same way as the first | Feb |
 | S9 | Funding documents: README, diagram, roadmap, demo script | Feb |
 
-### O1: reminders and daily brief
+**Rule from the held-out lesson (`docs/PROGRESS.md`, 3 Dec):** every score from now on comes from a fresh set written
+before the work it measures. A set that anything was fixed against is never used again as a score.
+
+### S6b: code fixes by cause (PROPOSED, 4–11 Dec)
+
+**Measurement first.** Before any fix, a fresh session writes a **new set of 20 tasks (F1)** from `HELDOUT_SPEC.md`,
+by the same process as the held-out set: it sees only the spec. The builder checks the format only, and the owner
+reviews and commits it before any fix.
+
+- **Mix and ids:** a one-line note to the fresh session sets the count to 20 and ids `F-01`–`F-20`, 4 tasks per
+  person. Suggested mix: lookup 3, date window 3, plan 4, not in memory 3, semantic 4, update 3. Plans, semantic and
+  updates get one more each because they were the weak types; the mix is the owner's choice.
+- **Format check:** `check_heldout_format.py` gets a count and id-prefix option. This is eval code, not system code.
+- **Spec note:** one sentence is added to the spec for this and later sets: plans may end with a line "Coming up
+  tomorrow (…)", so `must_not` rules should target an item wrongly placed on the asked day, not tomorrow's line. This
+  describes what the person sees, like the existing note on long-list summaries; owner's approval needed.
+- **The run:** F1 is run **once**, after all fixes, on the S6b system frozen and tagged `s6b-final`, by the held-out
+  runner with the same settings. Results are reported with the same bars (A, B, C') and the noise caveat. A 20-task
+  set is coarse: one standard error at 80% is about 9 points. **No decision is attached:** S7 goes ahead either way.
+
+**Never tuned to the held-out tasks.** Each fix is a general rule for its cause, tested on the builder's own new
+examples, never on the held-out sentences or questions. The held-out replies are not used as tests, and held-out 1 is
+not rerun.
+
+| # | Cause (held-out tasks where it was seen) | Fix, as a general rule | Own tests (written first) |
+| :--- | :--- | :--- | :--- |
+| 1 | Router: a question about a saved note or person goes to a date list or to general/writing help ("what's changing from next month", a named person's udhaar, "what should I study for…") (H-21, H-18, H-25) | Before the general or writing routes, and before a date list, check whether the question's names and topic words match a saved note or person; a date list only when the question asks for dated things ("due", "pay", "what's on", "plan") | 30 own questions in both directions (note questions with a time phrase; window questions with a topic word; general questions that happen to share a word) |
+| 2 | Specific-item check: wrong person accepted (another child's PTA meeting given as Karthik's) (H-17) | When the question names a person, the item must be about that person; otherwise "I don't have anything about Karthik's …" | 15 own cases: siblings, spouses, two people with similar names, possessive and Hinglish forms |
+| 3 | Specific-item check: a general word missing from the note blocks a right item ("nothing about college") (H-23) | Only names, and words that name the thing asked about, are required; context words (college, office, school, doctor) are not | 15 own cases, including the S4 cases it was built for, which must still pass |
+| 4 | Update linking: a short form not linked ("Physio" vs "Physiotherapy") (H-29) | Link on word stems, prefixes and a small list of common short forms (physio, appt, exam/mid-sem, EB/electricity), within the same kind and weekdays; when unsure, ask in the card as now | 20 own changes (moved, new time, same days, short forms), plus cases that must **not** link |
+| 5 | Rules extraction: an event with a time stored as a deadline ("…at 11 am, parents must come"; "comes at noon to collect") (H-12, H-13) | A dated sentence with "at <time>" and no "by/due/before/deadline" is an event, not a task | 20 own sentences, both ways ("submit by 5 pm" stays a deadline) |
+| 6 | List display: an event shown on another item's date in a before-an-event list (Deepavali on 22 Oct) (H-07) | Find and fix the display bug (diagnose first, report the cause) | 10 own before-event lists, with items on the event's day and on other days |
+| 7 | Wording seen while reading the replies: a weekly title cut to its first weekday ("Gym every Tuesday" on a Saturday); a lead sentence split around the list; "by 12:00 pm" on a timed event | Titles drop the repeat words (the line shows the day); the lead goes before the list or is dropped | Own fixtures |
+| 8 | Marker (3 held-out marker errors: the end of "in September" or "next month" counted as invented) | Period ends for whole months and "next month" count as worked out (the S4b marker change, completed). By the rule at the top of `CRITERIA.md`: committed before F1, and the held-out replies are re-marked and shown **next to** the original 19/30, which is never replaced | Marker tests on own replies |
+
+**Left to S7, not fixed in S6b:** the three model-caused types (repeat and daily items, "instead" changes, Hinglish
+"when" questions). Rules for them would also help, but adding them in S6b would hide what S7 changes. Recommended:
+leave them to S7 for a clean measurement, and add rules afterwards if S7 doesn't fix them. This is the owner's call.
+
+**Done when:** all existing tests and the new ones pass, `docs/KNOWN_GAPS.md` is updated, the tag `s6b-final` is set,
+F1 is run once and reported, and everything is committed and pushed.
+
+### S7: LoRA fine-tune for the model-caused failures (PROPOSED, 12–24 Dec, for the owner's approval)
+
+**Goal.** Train a LoRA adapter on **Qwen2.5-1.5B-Instruct** for the three model-caused failure types in the held-out
+run, plus extraction robustness. Ship it only if every bar below passes; otherwise keep plain Qwen.
+
+| Failure type | Where it happens | Training target |
+| :--- | :--- | :--- |
+| Repeats and daily items ("every day at 8 am", "every night", "twice a day", "on the 5th of every month", "every Tue and Fri") | Qwen's JSON extraction when the rules fall back | Correct kind, time(s), weekdays / `day_of_month` / daily, in the extractor's exact JSON format |
+| Changes worded indirectly ("pay him on 21 Oct instead", "shifted to 4 pm", "postponed", "moved to next week", "cancelled", "done") | Qwen's JSON extraction | `kind: update`, the action and the new value, so that code can link it |
+| Hinglish "when" questions ("kab hai", "kab tak", "kitne baje", "kis din") | Qwen's answer wording | The answer gives the date (and the time when asked), from the given memory lines only |
+| Extraction robustness | Qwen's JSON extraction | Typos, Indian English, mixed Hindi words, amounts written as "₹1,500 / 1500 rs / 1.5k", relative dates with `said_on` |
+
+**Data.**
+
+- **Generation:** fictional sentences and questions are generated by **Qwen2.5-7B-Instruct** (Apache-2.0, already in
+  `chirii/data/SOURCES.md`), each with its intended answer.
+- **Verification by code:** a pair is kept only if the JSON is valid and in the extractor's schema; every date, time
+  and amount in the target appears in, or is derived from, the sentence and its `said_on`; and, where the S6b rules
+  handle a sentence, the rules agree.
+- **Hand check:** the builder hand-checks a random sample of 100 kept pairs, and the error rate is reported. If it is
+  above 5%, generation is fixed before training.
+- **Size:** about 3,000 extraction pairs and 1,000 answer pairs, plus about 1,000 **replay** pairs: plain Qwen's own
+  answers to general and maths prompts, to protect general ability. Phase 23B lost GSM8K 64.6 → 43.2 without replay.
+- **Recorded:** licences and generation settings in `chirii/data/SOURCES.md` and `DATA_NOTICES.md`. Nothing from
+  non-commercial datasets (alpaca-cleaned, SciQ, PKU-SafeRLHF), and no real personal data.
+- **Contamination:** checked with `phase9/check_contamination.py` (exact, near at Jaccard ≥ 0.8, and contained)
+  against held-out 1, F1, all development sets (S1, dev2–dev5), the fresh extraction sets and S7's own fresh test
+  sets. Any flagged pair is dropped and the count reported. The check must report 0 before training.
+
+**Bars, written and committed before any training** (in `CRITERIA.md`, owner's approval):
+
+| # | Test | Bar |
+| :--- | :--- | :--- |
+| 1 | **Fresh extraction set X1** (written by a fresh session from a short spec, committed before training): 60 sentences, 20 repeat/daily, 20 indirect changes, 20 mixed everyday | Fine-tune at least 17/20 on each targeted group **and** at least 5 better than plain Qwen on it; on the mixed 20, no more than 1 worse than plain Qwen; wrong and not flagged ≤ 2/60 |
+| 2 | **Fresh Hinglish set Q1** (20 "when" questions with memories, written the same way) | At least 17/20 give the right date (and time when asked); invented values 0 |
+| 3 | **S1 eval** (the 50 development tasks, as a no-harm check, not a score) on the S6b system | Plain Qwen against the fine-tune: net loss of at most 2 tasks, McNemar not significant (the 4-bit "within noise" rule in `CRITERIA.md`) |
+| 4 | **GSM8K**, all 1,319, under the 2-point rule in `CRITERIA.md` | Within 2 points of plain Qwen, with the paired comparison. **One setting for both sides:** 256 new tokens as `CRITERIA.md` already says (plain Qwen's December baseline 47.4 is at 256). Phase 18's 64.6 used 512 and is not comparable. If the owner prefers 512, both sides are rerun at 512 on the same machine and day |
+| 5 | **BFCL** (function calling), under the 2-point rule in `CRITERIA.md` | Within 2 points of plain Qwen, same harness and day. If the harness can't be set up on the available GPU, this is reported as not run and the owner decides |
+| 6 | **Q8_0 GGUF faithful** (`phase23/eval_gguf.py`) | X1 and Q1 scores of the Q8_0 file within 1 task of the merged fp16 model |
+| 7 | All tests, including safety | Pass unchanged |
+
+If every bar passes, the fine-tune ships; if any bar fails, plain Qwen stays. One training run plus at most one
+retry, with changes decided before seeing the test sets (data mix or learning rate only). Then a fresh 20-task set
+(F2), written before training, is run once with each model, task by task, and reported (no decision attached; it
+feeds held-out 2).
+
+**Compute.**
+
+- **Kaggle free GPU** (T4 or P100; weekly hour limit): fictional data only, so nothing personal leaves the laptop.
+  - 7B generation: llama.cpp with CUDA or transformers on 2×T4.
+  - LoRA training: `phase23/train_lora.py` settings, adapted. Low rank (r = 16), small learning rate, 1–2 epochs, fp16
+    (the T4 has no bf16).
+- **Fallback:** lab PC 30 (RTX A2000 12 GB) before 30 December, with a `RUN_ON_GPU.md` job file as for the December
+  jobs.
+- **Evaluations:** GSM8K and BFCL run wherever training ran, both sides on the same day.
+
+**Output and rollback.**
+
+- **Model files:** the merged model is converted to a **Q8_0 GGUF** with llama.cpp b12359's converter and quantizer.
+  Its SHA-256 and the training commit go into `SOURCES.md`, and its licence (Apache-2.0, derived from Qwen) ships with
+  it. The file is not committed to git, like all model files.
+- **Swappable in config:** a `CHIRII_MODEL_FILE` / `llm_model` setting chooses plain or fine-tuned. llama-server is
+  started with the chosen file; the app code doesn't change.
+- **Rollback:** the plain Q8_0 file stays in `models/qwen/`, untouched. Rolling back is one setting and a server
+  restart, and a test checks that both settings start. The pendrive backup gets the new GGUF and its checksum.
+
+### O1: reminders and daily brief (from 26 Dec)
 
 - **What:** reminders come from saved items that have a date or time: one-off items, monthly bills (`day_of_month`),
   weekly routines and medicines at set times. A daily brief, shown when the app is opened (and optionally at a time
@@ -81,7 +193,7 @@ below moves back by the same number of days.
   the planner, and no date, amount or time is invented (0 allowed); the notification text contains no item content
   (test). All earlier tests still pass.
 
-### O2: documents
+### O2: documents (from 26 Dec)
 
 - **What:** the person uploads a PDF (with a text layer) or a text file. It is stored encrypted in their vault, can be
   deleted on its own, and is removed by "delete all my data". Questions about documents are answered **only** from the
@@ -97,7 +209,7 @@ below moves back by the same number of days.
   questions get "The documents don't say" with no guess; invented dates or amounts: 0; dates saved without a tap: 0
   (test); deletion and isolation tests 100%.
 
-### O3: calendar export and data export/import
+### O3: calendar export and data export/import (January)
 
 - **What:** export saved dated items as an `.ics` file (one-off events; monthly and weekly repeats as repeat rules),
   for Google Calendar or Outlook. Export all of a person's data as one file encrypted with a passphrase they choose
@@ -110,7 +222,7 @@ below moves back by the same number of days.
   Calendar is checked by the owner; round trips give back exactly the same items (3/3); a wrong passphrase or damaged
   file fails cleanly and changes nothing; importing never merges into another person's account (test).
 
-### S8: tester access (option (b), approved 22 Nov)
+### S8: tester access (option (b), approved 22 Nov; January)
 
 - **What:** Cloudflare Tunnel with Cloudflare Access in front of the laptop app, as in `docs/TESTER_ACCESS.md`: a
   tunnel mode that requires and verifies the Cloudflare Access token (JWT), and checks the Host and Origin headers;
@@ -120,7 +232,7 @@ below moves back by the same number of days.
 - **Pass bars:** every request without a valid token is refused (100%); all earlier login, isolation and encryption
   tests still pass; the checklist is complete before the first tester is invited.
 
-### January pilot
+### Pilot (late January – February)
 
 - **What:** a small group of testers uses the app with their own entries, after the consent note. A **"report a
   mistake"** button is opt-in **per report**: only when a tester taps it are that question, the reply and the

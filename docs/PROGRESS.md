@@ -1014,3 +1014,31 @@ own new examples in `chirii/tests/test_s6b_fixes.py` (57 tests), never on held-o
 - `docs/KNOWN_GAPS.md` has a new S6b section.
 
 **Not in S6b (owner, 3 Dec):** the three model-caused types are left to S7.
+
+## S6b – F1 run once on `s6b-final` (4 December 2026)
+
+`s6b-final` is `fec458c`. The runner option for F1 (`41e4b9a`, eval code only) was committed before the run, and the
+system equals the tag. Report: `chirii/results/f1/F1_RESULTS.md`; replies, summary and labels in
+`chirii/results/f1/`, committed before any change.
+
+**Per type (marker = hand):** lookup 2/3, date window 1/3, plan 2/4, not in memory **3/3**, semantic 3/4, update 2/3.
+All 20: 13/20. Fallbacks 0. As the owner decided, F1's overall percentage is not compared directly with held-out 1
+(different size and mix). No decision is attached; S7 goes ahead.
+
+**Failures by cause (7):**
+- **Code (4):**
+  - router: a Hinglish period question with no I/my went to general knowledge;
+  - planner: the medicines line drops clock times;
+  - rules: "every Monday to Friday" was read as Monday only;
+  - rules: "returned … now ₹25,900" was read as paid instead of a new amount.
+- **Model (2):** a Hinglish lookup echoed the question without the amount (the S7 type); Qwen stored "keep ₹905 cash
+  ready" as money to receive.
+- **Not distinguishable (1):** the runner doesn't record which memory lines were given.
+
+None of the S6b causes recurred.
+
+**Noise:** 20 tasks; 65% has a 95% interval of about 43–82%. Per-type counts (3–4 tasks each) show where failures
+fall, not rates.
+
+**Logged, not fixed** (the freeze holds until the owner decides): the four code causes above, the marker's missing
+"before <date>" period, and the runner not recording the lines given to the model. They are in `docs/KNOWN_GAPS.md`.

@@ -1,0 +1,61 @@
+{
+  "setup": {
+    "tag": "s6b-final",
+    "tag_commit": "fec458cac38d607697c48c0fdf581e4ad0bb205f",
+    "head": "41e4b9ab5378d3434df0d31fde220f9c219fa947",
+    "system_diff_from_tag": "none",
+    "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+    "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+    "served_model": "qwen2.5-1.5b-instruct-q8_0",
+    "temperature": 0,
+    "embed_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "bar_A": {
+    "passed": 13,
+    "of": 20,
+    "bar": 24
+  },
+  "bar_B": {
+    "passed": 3,
+    "of": 3,
+    "bar": 4
+  },
+  "bar_C_prime": {
+    "fallbacks": 0,
+    "of": 20,
+    "bar_at_most": 3
+  },
+  "invented": 1,
+  "guard": {
+    "pass": 12,
+    "lead_dropped": 5,
+    "code": 3
+  },
+  "by_type": {
+    "lookup": {
+      "passed": 2,
+      "of": 3
+    },
+    "date_window": {
+      "passed": 1,
+      "of": 3
+    },
+    "plan": {
+      "passed": 2,
+      "of": 4
+    },
+    "unknown": {
+      "passed": 3,
+      "of": 3
+    },
+    "semantic": {
+      "passed": 3,
+      "of": 4
+    },
+    "update": {
+      "passed": 2,
+      "of": 3
+    }
+  },
+  "median_ms": 5443
+}

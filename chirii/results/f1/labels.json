@@ -1,0 +1,26 @@
+{
+  "_about": "Hand check and labels for F1 (20 fresh tasks, run once at s6b-final, 4 Dec 2026), written after reading every reply and before any change. The marker's score is the official one; hand verdicts next to it. Labels as in chirii/results/heldout/labels.json: CRITERIA.md labels plus 'extraction' with its source (rules = code, model = Qwen, counted as model behaviour).",
+  "marker_failures": {
+    "F-01": {"hand": "fail", "label": "model behaviour", "counts_as": "model behaviour",
+             "why": "Hinglish lookup ('…kitne ka hai, last date kab hai?'): the model echoed the question and gave only the date ('Activa insurance renewal kitne ka hai, last date 4 February 2027 hai'), without the ₹2,340 it was given. The Hinglish answer type left to S7."},
+    "F-04": {"hand": "fail", "label": "extraction", "source": "model", "counts_as": "model behaviour",
+             "why": "'Gas cylinder delivery on 8 July, keep ₹905 cash ready' was stored by Qwen as money to receive, so a 'payments' list left it out. The two required fees are listed correctly. Separate marker gap: the start and end of 'before 20 July' (19 and 20 July in the header) were counted as invented, because the marker's period reader has no 'before <date>' (a scorer issue on its own; the task fails anyway)."},
+    "F-05": {"hand": "fail", "label": "retrieval", "counts_as": "code",
+             "why": "'Next 10 days mein kya kya paise dene ya lene hain?' went to general knowledge ('I'm not sure. I don't have live information…'). A Hinglish period question about paying and receiving with no I/my/mujhe: the router's known gap for questions without a personal word (KNOWN_GAPS, Router)."},
+    "F-09": {"hand": "fail", "label": "prompt/formatting", "counts_as": "code",
+             "why": "The plan lists the test, the pooja and Dr. Hegde with the clash, but the medicines line ('Medicines: Telmisartan 40 mg for BP; Metformin 500 mg (after breakfast); …') drops the times (7 am, 8:30 am, 8:30 pm). The planner shows named dose times only, not an item's clock time."},
+    "F-10": {"hand": "fail", "label": "extraction", "source": "rules", "counts_as": "code",
+             "why": "'Classes every Monday to Friday, 9 am to 1 pm' was read by the rules as Monday only, so Wednesday's plan has no 9 am classes. A weekday range ('Monday to Friday') is not read."},
+    "F-17": {"hand": "fail", "label": "retrieval or model (not distinguishable)", "counts_as": "uncertain",
+             "why": "Asked what the guide expects in the write-up, the reply says the guide is Prof. Iyer and the report is due 8 October, but not his note (IEEE format, literature survey). The runner does not record which memory lines were given to the model, so whether the note was retrieved cannot be told. To record in later runs."},
+    "F-19": {"hand": "fail", "label": "extraction", "source": "rules", "counts_as": "code",
+             "why": "'Patil Traders corrected the bill after I returned the damaged oil tins: now ₹25,900, same due date' was read as 'done' (the word 'returned'), so the bill was marked paid instead of getting the new amount; the question then went to a month list (also code: one item's amount asked with 'this month'), which no longer has the bill."}
+  },
+  "marker_passes_checked_by_hand": "All 13 hold by hand. Wording only: F-12 says \"I don't have anything about Shop's insurance renewal saved\" (the S6b first-word name rule read 'Shop ka' as a name; the answer is right). F-06 also lists money lent to Vishnu, not wrong for 'anything I need to … before'. F-16 adds other true advice from the same dietician.",
+  "summary": {
+    "marker": {"A": "13/20", "B_not_in_memory": "3/3", "C_prime_fallbacks": 0},
+    "hand": {"A": "13/20", "B_not_in_memory": "3/3"},
+    "failures_by_cause": {"code": 4, "model behaviour": 2, "uncertain": 1},
+    "s6b_causes_seen_again": "none among the failures"
+  }
+}

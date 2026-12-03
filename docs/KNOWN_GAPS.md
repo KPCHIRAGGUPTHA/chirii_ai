@@ -30,6 +30,17 @@ Fixed by cause, as general rules tested on the builder's own examples (`chirii/t
 
 **Still open:** a name in lower case at the start of a question ("karthik's PTA") is not read as a name.
 
+**Seen in F1 (run once at `s6b-final`, 4 Dec), logged, not fixed:**
+- Router: a Hinglish period question with no I/my ("Next 10 days mein kya kya paise dene ya lene hain?") goes to
+  general knowledge (F-05).
+- Planner: the medicines line drops a medicine's clock time when it has no named dose time (F-09).
+- Rules extraction: weekday ranges ("every Monday to Friday") are read as the first day only (F-10); "returned …
+  now ₹25,900" is read as done/paid instead of a new amount (F-19).
+- Qwen extraction: "keep ₹905 cash ready" for a delivery is stored as money to receive (F-04).
+- The S6b first-word name rule reads "Shop ka …" as a name ("Shop's insurance renewal"; F-12, answer right).
+- Marker: no "before <date>" period, so its ends count as invented (F-04).
+- Runner: the memory lines given to the model are not recorded (F-17 can't be labelled).
+
 ## Wrong answers (most serious)
 
 - **Made-up detail when one word of the question isn't saved.** "When does Mr. Desai's leave start?" (nothing about

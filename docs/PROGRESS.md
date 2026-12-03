@@ -920,3 +920,42 @@ It passed alone and in 3 more full runs. A flaky setup, logged rather than chase
 **Held-out status:** not written yet. `C:\dev\heldout_writing` contains only `HELDOUT_SPEC.md` (identical to the
 committed spec), and `C:\dev\old_heldout_files` is empty. Neither `heldout_tasks.jsonl` nor `HELDOUT_TASKS.md` exists
 yet.
+
+## S6 – Held-out run, once, at `s6-final` (3 December 2026): the main result
+
+- **Tasks:** 30 held-out tasks, written by a fresh session from `HELDOUT_SPEC.md` and reviewed by the owner (8 marking
+  rules tightened before any run), committed in `6c39d67`. Format check: 0 errors, 0 warnings.
+- **Runner:** `chirii/eval/run_heldout.py`, committed before the run (`c623b88`). It checked that the system code equals
+  `s6-final`, that the Q8_0 GGUF matches its recorded SHA-256 and that llama-server serves it. Temperature 0,
+  all-MiniLM-L6-v2, each sentence on its `said_on`, one question with no history; the text shown first is scored.
+- **Replies, summary and hand labels:** `chirii/results/heldout/`, committed before any change (`8ca0129`). Report:
+  `chirii/results/heldout/HELDOUT_RESULTS.md`.
+
+| Bar | Threshold | Marker (official) | Hand check |
+| :--- | :--- | ---: | ---: |
+| A overall | ≥ 24/30 | **19/30** | 19/30 |
+| B not in memory | ≥ 4/5 | **4/5** | 3/5 |
+| C' fallbacks | ≤ 3/30 | **0/30** | – |
+
+By type (marker): lookup 5/5, date window 4/5, plan 1/5, not in memory 4/5, semantic 3/5, update 2/5.
+
+**S7 rule, applied as written: bar A is below 21/30, so S7 is triggered directly.** The hand check gives the same
+19/30 (3 marker failures are right answers, and 3 marker passes are wrong by hand), and bar B by hand (3/5) would also
+trigger it directly. Under the rule, S7 goes ahead with its own plan, approved by the owner first. No plan is written
+yet.
+
+**Failures by cause** (`labels.json`):
+- Marker failures (11): scorer 3, code 5 (router, specific-item check, update linking, rules extraction), model 3 (two
+  sentences stored wrongly by Qwen's extraction, one Hinglish answer without the date).
+- All hand failures (11): code 8, model 3.
+- Plans and updates are the weak types; most of their failures come from how sentences were stored (daily medicines
+  with no repeat, "parents must come" as a deadline, "instead" not read as a change, "Physio" not linked to
+  "Physiotherapy").
+
+**Noise caveat.** 19/30 = 63%, 95% interval about 46–78%. A truly-80% system scores 19 or less in only 2.6% of runs, so
+this is not a near miss. It is close to the first run of the last fresh development set (e5 memory 14/20), and far
+from run (d)'s 49/50 on the tasks S4 was built against.
+
+**Freeze:** no system change was made; `chirii/app` and `chirii/web` still equal `s6-final`. The approved PLAN (O1
+from 7 December) and the S7 rule's "goes ahead" are now both open. The owner decides the order; nothing is built until
+then.

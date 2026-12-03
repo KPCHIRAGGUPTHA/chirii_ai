@@ -91,6 +91,13 @@ TASK_FIRST_WORDS = re.compile(r"\b(remind me|renew|need to|have to|has to|must)\
                               r"|^\s*(submit|collect|deposit|file|apply|send|buy|call|return)\b"
                               r"|\bbook\s+(?:the\s+|a\s+|an\s+|my\s+)?(?:train|flight|bus|tickets?|tatkal|cylinder|gas|appointment|slot|hall|cab|taxi|room|hotel)\b"
                               r"|\b(jaana|jana|karna|karni|lena|leni|dena|deni|bharna|bharni)\s+(hai|h)\b", re.I)
+AT_TIME = re.compile(r"\bat\s+(\d{1,2}([:.]\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?|noon|\d{1,2}\s*noon|midnight)\b", re.I)
+DEADLINE_WORDS = re.compile(r"\b(by|due|before|deadline|last date|till|until|latest|remind me)\b", re.I)
+# an action the person does at that time stays a task ("Laundry pickup at 6 pm on 10 December"), unless someone else
+# is the one coming ("the supplier comes at noon to collect…")
+PERSON_ACTION = re.compile(r"\b(pick-?up|pick up|drop-?off|drop off|submit|deposit|collect|return|deliver|send|post)\b", re.I)
+SOMEONE_COMES = re.compile(r"\b(comes|coming|will come|visits?|visiting|arrives?|arriving)\b", re.I)
+TASK_VERB_FIRST = re.compile(r"^\s*(submit|collect|deposit|file|apply|send|buy|call|return|pay|book|renew|pick up|get)\b", re.I)
 MONEY_CONTEXT = re.compile(r"\b(bill|fees?|emi|premium|rent|insurance|tax|subscription|recharge|renews?|renewal|due|pay|paid|owes?|credit card|debit|loan)\b", re.I)
 KIND_RULES: List[Tuple[str, re.Pattern]] = [
     ("exam", re.compile(r"\bexams?\b", re.I)),
@@ -311,6 +318,13 @@ def classify(text: str, has_amount: bool, has_date: bool, has_time: bool, weekly
     if has_amount and (STRONG_BILL_WORDS.search(text) or MONTHLY.search(text)):
         return "bill"  # an amount that repeats every month ("maintenance of ₹2,400 on the 4th of every month") is a bill
     if (has_date or has_time) and STRONG_APPOINTMENT_WORDS.search(text):
+        return "appointment"
+    # S6b: something that happens on a day AT a time ("…on 16 November at 11 am, parents must come"; "the supplier comes
+    # on 8 December at 12 noon to collect ₹14,300") is an event, not a deadline. A deadline says by/due/before/until,
+    # and an instruction that starts with its verb ("Submit the form on 5 May at 5 pm") stays a task.
+    if (has_date and has_time and AT_TIME.search(text) and not DEADLINE_WORDS.search(text)
+            and not TASK_VERB_FIRST.search(text) and not any(p.search(text) for _, p in KIND_RULES)
+            and (not PERSON_ACTION.search(text) or SOMEONE_COMES.search(text))):
         return "appointment"
     if TASK_FIRST_WORDS.search(text):
         return "task"

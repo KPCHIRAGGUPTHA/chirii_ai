@@ -34,6 +34,8 @@ MONTHS = {
     "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
 }
 MONTH_PATTERN = "|".join(sorted(MONTHS, key=len, reverse=True))
+MONTHS_FULL = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+               "november", "december"]
 DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
 # Marker fix, 22 Nov (CRITERIA.md: S3 re-marked, originals kept): a date's day and month must be on the same line, and
 # a month ending a sentence is not joined to a numbered list item after it. In S3, "15 December.\n2. Pay" was read as
@@ -313,6 +315,17 @@ def asked_period(question: str, today: date) -> Optional[Tuple[date, date]]:
     if re.search(r"\b(this|end of (the|this))\s+month\b|\bbefore the end of\b", q):
         nxt = date(today.year + (today.month == 12), today.month % 12 + 1, 1)
         return today, nxt - timedelta(days=1)
+    # Marker change, S6b (owner-approved plan, 3 Dec): whole months complete the period-end rule. "next month" and
+    # "in / during <month> [year]" (the next such month, this one included) run from its first to its last day.
+    if re.search(r"\bnext month\b", q):
+        first = date(today.year + (today.month == 12), today.month % 12 + 1, 1)
+        return first, date(first.year + (first.month == 12), first.month % 12 + 1, 1) - timedelta(days=1)
+    m = re.search(r"\b(?:in|during|throughout)\s+(?:the\s+month\s+of\s+)?(" + "|".join(MONTHS_FULL) + r")\b(?:\s+(\d{4}))?", q)
+    if m:
+        month = MONTHS_FULL.index(m.group(1)) + 1
+        year = int(m.group(2)) if m.group(2) else today.year + (month < today.month)
+        first = date(year, month, 1)
+        return first, date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)
     if re.search(r"\bday after tomorrow\b|\bparso\b", q):
         return today + timedelta(days=2), today + timedelta(days=2)
     if re.search(r"\b(tomorrow|tmrw|kal)\b", q):

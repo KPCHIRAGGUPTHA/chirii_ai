@@ -44,6 +44,20 @@ LIST_WORDS = re.compile(r"\b(what|which|any|anything|due|pay|payments?|bills?|fe
 STILL_TO_PAY = re.compile(r"\bstill (have to|need to|got to)? ?pay\b|\b(unpaid|outstanding)\b", re.I)
 MEANING = re.compile(r"^\s*(what did (i|the|my)|what does|what do(es)? \w+ want|what should i (take|carry|bring|remember)|which topics|"
                      r"where did|where is|what do i need to (buy|carry|take|bring|get)|what was|anything special|tell me about the)\b", re.I)
+# S6b: "what should I study / prepare / avoid / eat …" asks what a saved note says when a note is about that thing
+NOTE_ADVICE = re.compile(r"^\s*what (should|do|must) i (study|prepare|revise|focus on|practi[cs]e|read|avoid|eat|bring|carry|take|"
+                         r"remember|keep in mind|do)\b", re.I)
+# S6b: a question about what someone said or what is changing asks what a note says, even when it names a period
+# ("what did the principal say about next week?", "what's changing at work from next month?"); a period question that
+# asks for dated things (due, pay, plan, coming up…) is still a list
+NOTE_ASK = re.compile(r"\b(said|say|says|told|tell|advised|advice|suggested|instructions?|changing|changes?|news|decided|"
+                      r"announced|rules?)\b", re.I)
+DATED_ASK = re.compile(r"\b(due|pay|payments?|bills?|fees?|coming up|upcoming|happening|plans?|planned|schedule|events?|"
+                       r"appointments?|deadlines?|exams?|to do|to-do|finish|have to|need to|lined up|anything|what all|busy|free|"
+                       r"birthdays?|dates?)\b", re.I)
+# S6b: money owed between the person and someone named is always the person's own business, never general knowledge
+OWED_ANY = re.compile(r"\b(udhaa?r|baaki|baki|owes?|owed|owing|borrow|borrowed|lent|lend|loaned)\b", re.I)
+HINDI_OF = {"ka", "ki", "ke", "ko", "ne", "se", "ji"}
 LOOKUP = re.compile(r"^\s*(when|what time|how much|how many|what is|what's|where|who|which|(by|till|until) when)\b|\b(kab|kitna|kitni|kya hai)\b", re.I)
 # S4f: "By when…?" asks for one deadline, not for what falls in a period (run (e4): read as "today")
 DEADLINE = re.compile(r"^\s*(by|till|until) when\b|\bdeadline\b|\blast date\b", re.I)
@@ -86,7 +100,8 @@ QUESTION_WORDS = {"when", "what", "where", "who", "which", "how", "is", "are", "
                   "i", "me", "a", "an", "and", "or", "to", "for", "of", "on", "in", "at", "it", "much", "time", "due", "kab",
                   "hai", "ka", "ki", "ke", "ko", "se", "mera", "meri", "mere", "kya", "kitna", "kitni", "lena", "dena", "now"}
 NOT_NAMES = set(WEEKDAYS) | {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
-                             "november", "december", "today", "tomorrow", "ok", "okay", "please", "hi", "hello"}
+                             "november", "december", "today", "tomorrow", "ok", "okay", "please", "hi", "hello",
+                             "aaj", "kal", "parso", "abhi", "agle", "is", "iss", "us", "uss"}   # S6b: Hindi day words
 
 
 @dataclass
@@ -105,13 +120,17 @@ def specific_terms(question: str) -> List[str]:
     """Names in the question (capitalised words other than the first, and abbreviations like LIC; never weekday or
     month names), then words for specific kinds of thing. Names are marked with a leading '!'."""
     names, things = [], []
-    words = re.findall(r"[A-Za-z][A-Za-z\-]*(?:'s)?", question)
+    words = re.findall(r"[A-Za-z][A-Za-z\-]*(?:'s)?", question.replace("’", "'"))
     for i, word in enumerate(words):
         clean = re.sub(r"'s$", "", word)
         lower = clean.lower()
         if lower in QUESTION_WORDS or lower in NOT_NAMES:
             continue
-        is_name = (i > 0 and clean[:1].isupper()) or (clean.isupper() and len(clean) >= 2)
+        # S6b: a capitalised first word is a name when it owns something ("Karthik's PTA meeting is when?",
+        # "Shinde ka udhaar…"); before, every first word was skipped as ordinary sentence capitals
+        owns = word.endswith("'s") or (i + 1 < len(words) and words[i + 1].lower() in HINDI_OF)
+        first_name = i == 0 and clean[:1].isupper() and owns and not RELATIONS.fullmatch(lower)
+        is_name = (i > 0 and clean[:1].isupper()) or (clean.isupper() and len(clean) >= 2) or first_name
         if is_name and lower not in {n.lower() for n in names}:
             names.append(clean)
         elif (SYNONYMS.get(lower, lower) in SPECIFIC_THINGS or meaning.canon(lower) in THING_FAMILIES) and lower not in things:
@@ -153,8 +172,20 @@ def matched_terms(terms: List[str], item_text: str) -> List[str]:
 
 
 def mentions_all(terms: List[str], item_text: str) -> bool:
-    """S4c rule for lookups and status questions: every key term must match ("Infosys" and "interview")."""
-    return all(term_matches(t, item_text) for t in terms)
+    """S4c rule for lookups and status questions: every key term must match ("Infosys" and "interview").
+    S6b: words for where something happens (college, school, office…) are not required when another word names the
+    thing ("what did Rohit's college say about his exams?" is answered by a note about his exams)."""
+    return all(term_matches(t, item_text) for t in needed_terms(terms))
+
+
+# S6b: places and settings. Required only when nothing else in the question names the thing asked about.
+CONTEXT_WORDS = {"college", "school", "office", "work", "hospital", "clinic", "bank", "class", "shop", "hostel", "company"}
+
+
+def needed_terms(terms: List[str]) -> List[str]:
+    core = [t for t in terms if t.startswith("!") or t.lower() not in CONTEXT_WORDS]
+    things = [t for t in core if not t.startswith("!")]
+    return core if things else terms
 
 
 def window_focus(question: str) -> List[str]:
@@ -180,6 +211,9 @@ def is_personal(question: str, names_in_memory: List[str], items: Optional[List[
     if any(re.search(rf"\b{re.escape(n.lower())}\b", question.lower()) for n in names_in_memory):
         return True
     terms = specific_terms(question)
+    # S6b: money owed by or to someone named ("Shinde ka udhaar kitna baaki hai?") is about the person's own records
+    if OWED_ANY.search(question) and any(t.startswith("!") for t in terms):
+        return True
     things = [t for t in terms if not t.startswith("!")]
     if items and any(term_matches(t, i["text"]) for t in things for i in items):
         return True
@@ -225,6 +259,9 @@ def route_by_rules(question: str, today: date, items: Optional[List[Dict[str, An
         return r("mixed")
     if maths and re.search(r"\d", question):
         return r("maths")
+    # S6b: "what should I study for the viva?" when a saved note is about the viva: what the note says, not advice
+    if personal and NOTE_ADVICE.search(question) and about_a_note(question, items):
+        return r("meaning")
     if WRITING.search(question):
         return r("writing")
     if ADVICE.search(question):
@@ -248,15 +285,29 @@ def route_by_rules(question: str, today: date, items: Optional[List[Dict[str, An
     if STILL_TO_PAY.search(question):
         named = window is not None
         return r("window", window=window or (today, today + timedelta(days=90)), focus=window_focus(question) if PAY.search(question) else ["pay"], named=named)
-    if period and (LIST_WORDS.search(question) or period.kind == "event"):
+    note_question = bool(NOTE_ASK.search(question)) and not DATED_ASK.search(question)
+    if period and (LIST_WORDS.search(question) or period.kind == "event") and not note_question:
         if period.kind == "weekday" and not PAY.search(question):
             return Route("plan", window, [], specific, period=period, personal=True)
         return r("window", focus=window_focus(question))
-    if MEANING.search(question):
+    if MEANING.search(question) or (note_question and period):
         return r("meaning")
     if LOOKUP.search(question):
         return r("lookup")
     return None
+
+
+def about_a_note(question: str, items: List[Dict[str, Any]]) -> bool:
+    """S6b: a saved item without a date or repeat (a note, an instruction) shares a distinctive word with the question:
+    a word that at most 2 saved items use ("viva", not "bill")."""
+    from chirii.app.memory.store import keywords
+    words = keywords(question)
+    counts: Dict[str, int] = {}
+    for i in items:
+        for w in keywords(i["text"]):
+            counts[w] = counts.get(w, 0) + 1
+    undated = [i for i in items if not (i.get("date") or i.get("weekdays") or i.get("day_of_month") or i.get("time"))]
+    return any(w in words and counts.get(w, 0) <= 2 for i in undated for w in keywords(i["text"]))
 
 
 def about_saved(question: str, items: List[Dict[str, Any]]) -> bool:

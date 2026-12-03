@@ -82,6 +82,11 @@ def make_title(text: str) -> str:
         if len(words) >= 2 and words[-1].lower() not in ("i", "i'm", "we", "you", "he", "she", "they", "it"):
             title = title[:cut.start()]
             break
+    # S6b: the repeat words leave the title ("Gym every Tuesday, Thursday and Saturday" was titled "Gym every Tuesday" and
+    # shown so on a Saturday); a list line already shows the day
+    without_repeat = re.sub(r"\s+(every|each)\b.*$", "", title, flags=re.I)
+    if without_repeat.strip():
+        title = without_repeat
     title = re.sub(r"^(my|our|the)\s+", "", title, flags=re.I)
     # S4f: "Kiraya of ₹18,000 goes…" was titled "Kiraya of"; a connecting word left at the cut is dropped
     title = re.sub(r"(\s+(of|for|at|is|are|on|to|from|by|with|and))+\s*$", "", title, flags=re.I)

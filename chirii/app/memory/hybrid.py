@@ -26,6 +26,9 @@ from chirii.app.memory.extract import NOTE_START, OWED_TO_PERSON, PAYABLE_WORDS,
 
 KINDS = ["bill", "appointment", "task", "medicine", "routine", "important_date", "exam", "travel", "shift", "income",
          "receivable", "note"]
+# S6b: words that say something repeats every week
+REPEATS = re.compile(r"\b(every|each|weekly|har|alternate)\b|\b(mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)\b", re.I)
+
 KIND_HELP = {
     "bill": "a payment the person must make (bill, fee, EMI, premium, rent)",
     "appointment": "something at a set time (doctor, meeting, visit, class, function)",
@@ -230,7 +233,10 @@ class HybridExtractor:
         for name in ("date", "end_date", "time", "amount", "day_of_month"):
             if getattr(item, name) in (None, "") and reply.get(name) not in (None, ""):
                 setattr(item, name, reply[name])
-        if not item.weekdays and reply.get("weekdays"):
+        # S6b: a weekday that only names the day of a date ("Deepavali is on Friday, 29 October") is not a weekly
+        # repeat. Qwen's weekdays are kept only when the sentence says it repeats; before, the one-off event was
+        # listed on every Friday of a period.
+        if not item.weekdays and reply.get("weekdays") and REPEATS.search(item.text):
             item.weekdays = list(reply["weekdays"])
         item.source = "model"
         log_event("extract_fallback", status="accepted", item_type=item.kind, stage="extract")

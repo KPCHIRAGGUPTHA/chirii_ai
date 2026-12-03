@@ -98,7 +98,21 @@ january february march april may june july august september october november dec
 sept oct nov dec am pm rs inr rupees lakh
 """.split())
 SYNONYMS = {"dr": "doctor", "doctors": "doctor", "check": "checkup", "deliver": "delivery", "delivered": "delivery",
-            "owes": "owe", "fees": "fee", "bills": "bill"}
+            "owes": "owe", "fees": "fee", "bills": "bill",
+            # S6b: common short forms people use for something they saved in full
+            "physio": "physiotherapy", "appt": "appointment", "bday": "birthday", "eb": "electricity", "bijli": "electricity",
+            "sem": "semester", "prof": "professor", "maths": "math", "doc": "doctor"}
+
+
+def same_word(a: str, b: str) -> bool:
+    """S6b: two keywords name the same thing: equal, or one is the start of the other and at least 6 letters long
+    ("physio" and "physiotherapy", "tuition" and "tuitions"), so "train" never matches "training"."""
+    return a == b or (min(len(a), len(b)) >= 6 and (a.startswith(b) or b.startswith(a)))
+
+
+def shared_words(a: set, b: set) -> set:
+    """The words of a that some word of b names (same_word)."""
+    return {w for w in a if any(same_word(w, v) for v in b)}
 # Words shared by many items. Sharing only these is not enough when the update names something more specific
 # ("I paid the gas bill" must not mark the water bill paid).
 GENERIC_WORDS = {"bill", "fee", "appointment", "meeting", "payment", "due", "emi", "date", "deadline", "visit"}
@@ -384,8 +398,8 @@ class MemoryStore:
         scored = []
         for item, vector in zip(candidates, vectors):
             item_words = keywords(item["text"])
-            overlap = len(update_words & item_words) / max(1, len(update_words))
-            if specific and not specific & item_words:
+            overlap = len(shared_words(update_words, item_words)) / max(1, len(update_words))
+            if specific and not shared_words(specific, item_words):
                 overlap = 0.0  # it names something this item doesn't mention
             scored.append({"id": item["id"], "overlap": round(overlap, 3), "similarity": round(float(vector @ query), 3),
                            "score": round(overlap + 0.25 * float(vector @ query), 3)})

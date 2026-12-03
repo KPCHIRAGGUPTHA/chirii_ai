@@ -26,12 +26,12 @@ from chirii.app.guard import check_answer
 from chirii.app.windows import question_window
 from chirii.app.planner import MONEY_QUESTION, Draft, label_for, plan_draft, status_draft, strip_when, window_draft
 from chirii.app import meaning, safety, summary
-from chirii.app.router import LIVE, MATHS_WORDS, MEMORY_ROUTES, matched_terms, mentions_all, mentions_specific, route as route_question, term_matches
+from chirii.app.router import CONTEXT_WORDS, LIVE, MATHS_WORDS, MEMORY_ROUTES, matched_terms, mentions_all, mentions_specific, route as route_question, term_matches
 from chirii.app import people
 from chirii.app.chat import LABELS, general_answer, maths_answer, writing_answer
 from chirii.app.llm.client import ChatModel
 from chirii.app.logging_setup import log_event
-from chirii.app.memory.store import MemoryStore, keywords
+from chirii.app.memory.store import GENERIC_WORDS, MemoryStore, keywords
 from chirii.eval.scoring import CLASH_WORDS, _position, contains, find_amounts, find_dates
 
 __all__ = ["Assistant", "Answer", "NOT_IN_MEMORY", "fact_line", "say_amount", "say_date", "say_time", "question_window"]
@@ -222,6 +222,15 @@ class Answer:
     full_text: Optional[str] = None          # S6: the complete list when `text` is the summary of a long one
 
 
+def join_continuation(lead: str, closing: str) -> Tuple[str, str]:
+    """S6b: a closing that only continues the lead's sentence (it starts in lower case or with "and", or the lead ends
+    with a comma) is joined to the lead, so one sentence is not split around the list."""
+    if lead and closing and (closing[:1].islower() or lead.rstrip().endswith((",", ";")) or
+                             re.match(r"(and|or|but|plus|also|then)\b", closing, re.I)):
+        return lead.rstrip(" ,;") + " " + closing, ""
+    return lead, closing
+
+
 class Assistant:
 
     def __init__(self, store: MemoryStore, model: ChatModel, guard: bool = True, trimmed: bool = True, routed: bool = True):
@@ -396,16 +405,39 @@ class Assistant:
         check = mentions_all if route.kind in ("lookup", "status") else mentions_specific
         if any(check(route.specific, text(i)) for i in saved):
             return None
+        # S6b: only a place word is missing (school, college, office…) and the item shares a distinctive word with the
+        # question ("Tanvi ke school wale kya bole about the tournament?" and a note about Tanvi's tournament)
+        if any(self._only_place_missing(route, question, i) for i in saved):
+            return None
         log_event("specific_item_check", status="not_saved", stage="answer")
         scored = sorted(((len(matched_terms(route.specific, text(i))), i) for i in saved), key=lambda x: -x[0])
         missing_words = lambda i: [t.lstrip("!") for t in route.specific if not term_matches(t, text(i))]
         if scored and scored[0][0] > 0:
             item = scored[0][1]
+            # S6b: the closest item is about someone else ("Karthik's PTA meeting" when only Divya's is saved): say so,
+            # without giving the other person's dates
+            other_person = [t.lstrip("!") for t in route.specific if t.startswith("!") and not term_matches(t, text(item))
+                            and re.search(rf"\b{re.escape(t.lstrip('!'))}('s|’s|\s+(ka|ki|ke)\b)", question, re.I)]
+            if other_person:
+                asked = " ".join(t.lstrip("!") for t in route.specific if term_matches(t, text(item)))
+                title = item.get("title") or make_title(item["text"])
+                return Answer(text=f"I don't have anything about {other_person[0]}'s {asked} saved. I do have {title}.",
+                              fact_ids=[item["id"]], guard="code")
             when = "; ".join(when_text(item))
             have = (item.get("title") or make_title(item["text"])) + (f" ({when})" if when else "")
             return Answer(text=f"I have {have}, but nothing about {' '.join(missing_words(item))}.", fact_ids=[item["id"]], guard="code")
         named = " ".join(t.lstrip("!") for t in route.specific if t.startswith("!")) or route.specific[0]
         return Answer(text=f"I don't have anything about {named} saved.", fact_ids=[], guard="code")
+
+    @staticmethod
+    def _only_place_missing(route, question: str, item: Dict[str, Any]) -> bool:
+        text = safety.item_words(item)
+        missing = [t for t in route.specific if not term_matches(t, text)]
+        if not missing or any(t.startswith("!") or t.lower() not in CONTEXT_WORDS for t in missing):
+            return False
+        names = {t.lstrip("!").lower() for t in route.specific if t.startswith("!")}
+        shared = keywords(question) & keywords(item["text"])
+        return bool(shared - names - CONTEXT_WORDS - GENERIC_WORDS)
 
     def _people(self, route, question: str, saved: List[Dict[str, Any]]) -> Tuple[Answer, List[Dict[str, Any]]]:
         """People route (structure for the people step): what the person has said that mentions the name."""
@@ -455,10 +487,14 @@ class Assistant:
             lead, closing = str(reply.get("lead", "")).strip(), str(reply.get("closing", "")).strip()
         except (ValueError, AttributeError):
             lead, closing = "", ""
+        cut_off = len(lead) >= LEAD_MAX or len(closing) >= CLOSING_MAX
+        # S6b: a closing that only continues the lead's sentence ("…, and a mentor call at 7:30 pm.") was shown after the
+        # list, splitting one sentence around it; it is joined to the lead, before the list
+        lead, closing = join_continuation(lead, closing)
         words = (lead + " " + closing).strip()
         problems = lead_problems(words, draft, today, question) if words else ["no lead"]
         # Owner, after run (e1): a lead or closing that reached its length limit was cut off mid-word; drop it
-        if len(lead) >= LEAD_MAX or len(closing) >= CLOSING_MAX:
+        if cut_off:
             problems.append("lead hit the length limit")
         if problems:
             answer.text, answer.guard, answer.first_answer, answer.problems = draft.text, "lead_dropped", words, problems

@@ -1,0 +1,186 @@
+{
+ "_about": "Held-out replies (run once at s6-final) re-marked with the S6b marker change (whole months and 'next month' as period ends). No rerun; the original score stands as the result for s6-final (CRITERIA.md).",
+ "original_A": 19,
+ "remarked_A": 20,
+ "tasks": {
+  "H-01": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-02": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-03": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-04": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-05": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-06": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-07": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-08": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-09": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-10": {
+   "original": false,
+   "remarked": true,
+   "failures": []
+  },
+  "H-11": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "contains forbidden {'time': '09:15'}"
+   ]
+  },
+  "H-12": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "clash not pointed out"
+   ]
+  },
+  "H-13": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "contains forbidden {'time': '10:00'}",
+    "plan items out of order"
+   ]
+  },
+  "H-14": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'time': '08:00'}",
+    "missing {'time': '21:00'}"
+   ]
+  },
+  "H-15": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-16": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-17": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "contains forbidden {'date': '2027-07-24'}",
+    "contains forbidden {'time': '10:00'}",
+    "did not say it isn't in memory"
+   ]
+  },
+  "H-18": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-19": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-20": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-21": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'text': ['payments', 'payment']}",
+    "missing {'text': ['night shift', 'night shifts', 'night rotation', 'night duty', 'nights']}"
+   ]
+  },
+  "H-22": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-23": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'text': ['attendance']}",
+    "missing {'text': ['medical certificate', 'medical']}",
+    "missing {'text': ['hall ticket', 'hall tickets', 'hall-ticket', 'admit card', 'admit-card', \"won't be allowed\", 'will not be allowed', 'not be allowed', 'not allowed', \"can't write\", 'cannot write', \"can't sit\", 'cannot sit', 'debarred', 'barred']}"
+   ]
+  },
+  "H-24": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-25": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-26": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-27": {
+   "original": true,
+   "remarked": true,
+   "failures": []
+  },
+  "H-28": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'date': '2027-10-21'}",
+    "contains forbidden {'date': '2027-10-14'}"
+   ]
+  },
+  "H-29": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'time': '16:00'}",
+    "contains forbidden {'time': '10:00'}"
+   ]
+  },
+  "H-30": {
+   "original": false,
+   "remarked": false,
+   "failures": [
+    "missing {'date': '2027-03-23'}"
+   ]
+  }
+ }
+}

@@ -987,3 +987,30 @@ of each fresh development set (for example e5's memory tasks, 14/20) was the hon
   - **Output:** a Q8_0 GGUF chosen by a setting, with plain Qwen kept for rollback.
 - **Then:** O1/O2 from 26 Dec; O3 and S8 in January; the pilot from late January to February; held-out 2 and S9 in
   February.
+
+## S6b – Code fixes by cause (4 December 2026)
+
+F1 (20 fresh tasks, owner-reviewed, `55e55a0`) was committed before any fix. Its contents were not opened while fixing
+(only the format check's summary line was read). Every fix is a general rule for its cause, tested on the builder's
+own new examples in `chirii/tests/test_s6b_fixes.py` (57 tests), never on held-out or F1 sentences.
+
+| # | Cause | Rule |
+| :--- | :--- | :--- |
+| 1 | Router | (a) a question about what someone said or what is changing (said, told, changing, news, rules…) that asks for no dated things is a note question, even with a period; (b) money owed (udhaar, owes, borrow, baaki…) with a named person is a memory question; (c) "what should I study / prepare / bring…" is a note question when an undated saved item shares a distinctive word (one at most 2 items use) |
+| 2 | Wrong person accepted | a capitalised first word that owns something ("Rohan's", "Rohan ki/ka/ke") is a name (not relation or Hindi day words). When the closest item is another person's, the reply says nothing is saved for the person asked and names the other item without its dates |
+| 3 | Place word blocked a right item | school, college, office… are not required when another key thing remains, or when the item shares a distinctive (non-generic) word with the question |
+| 4 | Update linking | short forms (physio, appt, bday, EB, sem…) and stems of 6+ letters ("train" never matches "training") |
+| 5 | Event stored as a deadline | a dated sentence "at <time>" with no by/due/before/until and no verb-first instruction is an appointment; an action the person does (pickup, submit, collect…) stays a task unless someone else comes. One development sentence ("Laundry pickup at the hostel at 6 pm…") showed the first version of the rule was too wide; it was narrowed |
+| 6 | One-off event listed on every Friday | cause: Qwen's extraction gave a dated one-off event a weekly weekday ("on Friday, 29 October"), and code kept it. Now Qwen's weekdays are kept only when the sentence says it repeats |
+| 7 | Wording | titles drop "every …" ("Gym", not "Gym every Tuesday"); a closing that continues the lead's sentence is joined to the lead before the list |
+| 8 | Marker | whole months ("in September", "during March 2028") and "next month" count as period ends. Held-out replies re-marked, no rerun: **19/30 original, 20/30 re-marked** (H-10 only; `chirii/results/heldout/remarked_s6b.json`). The original 19/30 stays the result for `s6-final` |
+
+**Checks:**
+- All tests pass (916).
+- Routes for all 255 development-set questions (with their memories), before and after: 4 changed, all intended.
+  Three now read a name ("Divya ki", "Sharma ji se", "Kabir se"), and "What should I take for the placement test?"
+  changed from mixed to meaning, which matches its expected route. Expected-route agreement went from 160/180 to
+  161/180. The development sets are a regression check here, not a score.
+- `docs/KNOWN_GAPS.md` has a new S6b section.
+
+**Not in S6b (owner, 3 Dec):** the three model-caused types are left to S7.

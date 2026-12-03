@@ -3,6 +3,33 @@
 The development-set loop stopped after run (e5), as the owner decided before the run. These gaps are logged here, **not
 fixed now**. Each says where it was seen. Any fix later is development work and would need a fresh set to measure.
 
+## S6b (4 December 2026): held-out causes fixed, and what is left
+
+Fixed by cause, as general rules tested on the builder's own examples (`chirii/tests/test_s6b_fixes.py`):
+- **Router:**
+  - a question about what someone said or what is changing ("what did the principal say about next week?") is a
+    note question, not a date list;
+  - money owed by a named person ("Joshi ka udhaar…") is a memory question;
+  - "what should I study / prepare / bring…" about a saved note reads the note.
+- **Specific-item check:**
+  - a capitalised first word that owns something ("Rohan's…", "Rohan ki…") is a name, and another person's item is
+    not given;
+  - a place word (school, college, office…) is not required when the item shares a distinctive word with the
+    question.
+- **Update linking:** short forms and stems ("physio" and "physiotherapy", appt, bday).
+- **Rules extraction:** an event on a day at a time, with no by/due/before, is an appointment, not a deadline.
+- **Qwen's extraction:** its weekdays are kept only when the sentence says it repeats (a one-off "on Friday, 29 October"
+  was listed on every Friday).
+- **Wording:** titles drop "every …"; a lead sentence is no longer split around a list.
+- **Marker:** whole months and "next month" count as period ends.
+
+**Left to S7 on purpose (owner, 3 Dec):**
+- daily and repeating items that only Qwen reads ("every day at 8 am", "every night");
+- indirect changes ("pay him on 21 October instead");
+- Hinglish "when" answers without the date.
+
+**Still open:** a name in lower case at the start of a question ("karthik's PTA") is not read as a name.
+
 ## Wrong answers (most serious)
 
 - **Made-up detail when one word of the question isn't saved.** "When does Mr. Desai's leave start?" (nothing about
@@ -77,5 +104,5 @@ fixed now**. Each says where it was seen. Any fix later is development work and 
 ## Not yet done (planned, not gaps in what exists)
 
 - S5 is done (22 Nov). Testers only with accounts made by the owner, after they accept the consent note.
-- S6: chat UI and the held-out 30 (untouched until then).
+- S6 is done: chat UI; held-out 1 run once at `s6-final` (19/30). S6b fixes: above. S7: planned (`chirii/PLAN.md`).
 - GPU jobs (owner): the benchmark job and the 7B diagnostic.

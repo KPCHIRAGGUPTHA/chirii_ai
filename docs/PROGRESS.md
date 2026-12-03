@@ -883,3 +883,40 @@ freeze and scoring".
   `allow`), runs the marker on every task, and never changes the file.
 - Not system code: the tag `s6-final` is unchanged. Still to write before the run: the held-out runner (the same
   steps as the development runners, using each sentence's `said_on`), committed before the run.
+
+## Lab GPU results recorded on the laptop (3 December 2026)
+
+The OS layer is built on this laptop from today; the lab GPU is paused. Two lab commits were pulled (fast-forward):
+
+- **`cf29dc9`, S1 December benchmarks** (`chirii/results/BENCHMARKS.md`): plain Qwen2.5-1.5B-Instruct, MiniGPT v4
+  extended (98M) and MiniGPT v1.0.1 (34M) on ARC-Easy, HellaSwag, MMLU and GSM8K, with
+  `chirii/gpu/benchmarks/run_benchmarks.sh` unchanged. 11 of 12 scores match Phase 18 within 2 combined standard
+  errors. **One mismatch:** Qwen GSM8K-500 is 47.4 ± 2.2 against Phase 18's 64.6 ± 2.1 (GSM8K full 1,319: 47.4 ± 1.4).
+  Cause: the script uses `max_gen_toks=256` for GSM8K, but the Phase 18 Qwen GSM8K result file records
+  `max_gen_toks=512`. Replies cut off at 256 tokens lose their final number. Not a setup fault; the numbers stay as
+  run.
+- **`4fee410`, Qwen2.5-7B diagnostic** (`chirii/results/gpu_7b/RESULTS_7B.md`), run (b) setup, both reply sets
+  re-marked with the current marker. **No decision attached** (`CRITERIA.md`).
+
+  | | 1.5B (b) | 7B (b) |
+  | :--- | ---: | ---: |
+  | Bar A (at least 40/50) | 28/50 | 35/50 |
+  | Bar B (at least 7/8) | 5/8 | 8/8 |
+  | Invented values | 0 | 0 |
+  | Median time per answer | 3.7 s | 1.0 s (GPU) |
+
+  12 tasks pass only with 7B, 5 only with 1.5B: exact McNemar p = 0.143 (two-sided), so on these 50 tasks the
+  difference is not statistically clear.
+
+**Proposed, not applied: GSM8K at 512 new tokens.** In `run_benchmarks.sh`, run the two Qwen GSM8K steps
+(GSM8K-500 and the full 1,319) with `max_gen_toks=512`, the value the Phase 18 Qwen result records. The MiniGPT GSM8K
+steps stay at 256, because their scores already match Phase 18. The 47.4 results are kept next to the rerun, not
+replaced. To be rerun when a GPU is next available; this needs the owner's OK first.
+
+**Laptop check:** `chirii-poc` is at `4fee410`, the same as origin. Full test suite: 856 passed in 3 of 4 runs. The
+first run had 1 error during setup of `test_s4.py::TestPlanner::test_a_deadline_does_not_clash` (not a failed check).
+It passed alone and in 3 more full runs. A flaky setup, logged rather than chased; no code changed (the freeze holds).
+
+**Held-out status:** not written yet. `C:\dev\heldout_writing` contains only `HELDOUT_SPEC.md` (identical to the
+committed spec), and `C:\dev\old_heldout_files` is empty. Neither `heldout_tasks.jsonl` nor `HELDOUT_TASKS.md` exists
+yet.

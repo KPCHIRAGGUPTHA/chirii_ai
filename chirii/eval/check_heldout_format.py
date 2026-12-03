@@ -28,7 +28,7 @@ PERSONAS = ["priya", "lakshmi", "ramesh", "sharada", "arjun"]
 TYPES = ["lookup", "date_window", "plan", "unknown", "semantic", "update"]
 ITEM_TYPES = {"bill", "appointment", "task", "medicine", "routine", "important_date", "exam", "travel", "shift", "income",
               "receivable", "note", "person", "profile", "update"}
-ITEM_FIELDS = {"type", "title", "date", "end_date", "time", "amount", "day_of_month", "weekdays", "status"}
+ITEM_FIELDS = {"type", "title", "date", "end_date", "time", "amount", "day_of_month", "weekdays", "status", "every_day"}
 WEEKDAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 TASK_FIELDS = {"id", "persona", "type", "today", "question", "memory", "rules", "allow", "note", "scored"}
 RULE_KEYS = {"must_include", "must_not", "order", "flag_clash", "abstain", "consistent", "no_the_user"}
@@ -169,17 +169,20 @@ SETS = {
     "heldout": {"prefix": "H", "per_type": {kind: 5 for kind in TYPES}, "per_person": 6},
     "f1": {"prefix": "F", "per_type": {"lookup": 3, "date_window": 3, "plan": 4, "unknown": 3, "semantic": 4, "update": 3},
            "per_person": 4},
+    # S7: Hinglish questions, 4 per person, lookups and questions about a changed item (chirii/eval/S7_EVAL_SPEC.md)
+    "q1": {"prefix": "Q", "count": 20, "types": {"lookup", "update"}, "per_person": 4},
 }
 
 
 def set_for(path: Path) -> str:
-    """f1_tasks.jsonl is checked as F1; anything else as the held-out set."""
-    return "f1" if path.name.lower().startswith("f1") else "heldout"
+    """f1_tasks.jsonl is checked as F1, s7_q1.jsonl as Q1; anything else as the held-out set."""
+    name = path.name.lower()
+    return "f1" if name.startswith("f1") else "q1" if name.startswith("s7_q1") else "heldout"
 
 
 def check(path: Path, name: str = "heldout") -> Tuple[List[str], List[str]]:
     spec = SETS[name]
-    count = sum(spec["per_type"].values())
+    count = spec.get("count") or sum(spec["per_type"].values())
     errors, warnings, tasks = [], [], []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
@@ -193,6 +196,17 @@ def check(path: Path, name: str = "heldout") -> Tuple[List[str], List[str]]:
     ids = [t.get("id") for t in tasks]
     if ids != [f"{spec['prefix']}-{i:02d}" for i in range(1, len(tasks) + 1)]:
         errors.append(f"ids must be {spec['prefix']}-01 … {spec['prefix']}-{count:02d} in order")
+    if "per_type" not in spec:                       # S7 Q1: allowed types and 4 per person, any order
+        people = Counter(t.get("persona") for t in tasks)
+        errors += [f"{t.get('id')}: type {t.get('type')!r} is not one of {sorted(spec['types'])}" for t in tasks
+                   if t.get("type") not in spec["types"]]
+        errors += [f"{person}: {people[person]} tasks, not {spec['per_person']}" for person in PERSONAS
+                   if people[person] != spec["per_person"]]
+        for t in tasks:
+            e, w = task_problems(t)
+            errors += e
+            warnings += w
+        return errors, warnings
     order = [TYPES.index(t["type"]) for t in tasks if t.get("type") in TYPES]
     if order != sorted(order):
         errors.append(f"tasks must be grouped by type in the order {', '.join(TYPES)}")

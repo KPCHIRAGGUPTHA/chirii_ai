@@ -12,7 +12,8 @@ The held-out run (S6): the 30 tasks in chirii/eval/heldout_tasks.jsonl, run ONCE
   `score_task` as used for runs (c)-(e5).
 - Run once: if chirii/results/heldout/replies.jsonl exists, it stops and changes nothing.
 
-    python -m chirii.eval.run_heldout
+    python -m chirii.eval.run_heldout          # held-out 1, on s6-final (already run)
+    python -m chirii.eval.run_heldout f1       # the fresh set F1, on s6b-final (S6b)
 """
 
 import hashlib
@@ -40,6 +41,14 @@ SECRET = "heldout-eval-run-secret-not-used-for-real-data-000"
 MODEL_FILE = REPO_ROOT / "models" / "qwen" / "qwen2.5-1.5b-instruct-q8_0.gguf"
 MODEL_SHA256 = "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8"   # chirii/data/SOURCES.md
 TAG = "s6-final"
+# S6b: the fresh set F1 is run the same way, once, on the system tagged s6b-final (chirii/PLAN.md)
+SETS = {"heldout": ("heldout_tasks.jsonl", "heldout", "s6-final"), "f1": ("f1_tasks.jsonl", "f1", "s6b-final")}
+
+
+def choose(name: str) -> None:
+    global TASKS, OUT, TAG
+    tasks, out, TAG = SETS[name]
+    TASKS, OUT = REPO_ROOT / "chirii" / "eval" / tasks, REPO_ROOT / "chirii" / "results" / out
 
 
 def git(*args: str) -> str:
@@ -67,8 +76,10 @@ def preflight(settings: Settings) -> dict:
 
 
 def main() -> None:
+    if len(sys.argv) > 1:
+        choose(sys.argv[1])                                         # "f1"; no argument keeps the held-out set
     if (OUT / "replies.jsonl").exists():
-        sys.exit(f"STOP: {OUT / 'replies.jsonl'} exists. The held-out set is run once only.")
+        sys.exit(f"STOP: {OUT / 'replies.jsonl'} exists. This set is run once only.")
     settings = Settings(secret_key=SECRET)
     setup = preflight(settings)
     print(json.dumps(setup, indent=2), flush=True)

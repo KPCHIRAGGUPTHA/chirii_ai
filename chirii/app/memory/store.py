@@ -388,7 +388,8 @@ class MemoryStore:
         if update.action == "paid":
             candidates = [c for c in candidates if c["amount"] is not None]
         elif update.action == "moved":
-            candidates = [c for c in candidates if c["date"] or c["time"] or c["day_of_month"]]
+            candidates = [c for c in candidates if c["date"] or c["time"] or c["day_of_month"]
+                          or (update.amount is not None and c["amount"] is not None)]
         if not candidates:
             return None, []
         update_words = keywords(update.text)
@@ -435,6 +436,9 @@ class MemoryStore:
                 new_values["time"] = update.time
             if update.day_of_month and update.day_of_month != target["day_of_month"]:
                 new_values["day_of_month"] = update.day_of_month
+            # S6c: a new amount ("now ₹25,900") replaces the old one
+            if update.amount is not None and target.get("amount") is not None and update.amount != target["amount"]:
+                new_values["amount"] = update.amount
         for name, value in new_values.items():
             changes.append((name, target.get(name), value))
         if not changes:

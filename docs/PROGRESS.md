@@ -1042,3 +1042,29 @@ fall, not rates.
 
 **Logged, not fixed** (the freeze holds until the owner decides): the four code causes above, the marker's missing
 "before <date>" period, and the runner not recording the lines given to the model. They are in `docs/KNOWN_GAPS.md`.
+
+## S6c – the four F1 code gaps and the name side effect (4 December 2026; no score)
+
+General rules tested on the builder's own examples (`chirii/tests/test_s6c_fixes.py`, 37 tests). F1 and held-out task
+contents were not opened. No set was run again.
+
+| F1 cause | Rule |
+| :--- | :--- |
+| Hinglish period question went to general knowledge (F-05) | Money words in a period (pay, bills, fees, paise, dena/dene, lena/lene, bharna, kya kya…) make the question personal. Hindi period words are read (agle N din, agle/is hafte, agle/is mahine). Hindi pay and receive words set the list's focus, and both are listed when both are asked ("dene ya lene"). Hindi "how much" words (kitna, kitne) count as list words in a period question |
+| Plan dropped medicine times (F-09) | The medicines line keeps a medicine's clock time(s) as well as named dose times |
+| "every Monday to Friday" read as Monday (F-10) | A weekday range after "every" ("every Monday to Saturday", "every Mon-Fri", "every weekday") is every day in it. "from Monday to Friday next week" stays one week, not a repeat |
+| "returned … now ₹25,900" read as paid (F-19) | A new amount (corrected, revised, reduced, increased, "now ₹…") is a change: the item gets the new amount and stays unpaid. The amount of one named item in a period ("final amount for X this month") is a lookup, not a list (not for totals: spend, all, and…) |
+| "Shop ka…" read as a name (S6b side effect, F-12) | Ordinary nouns that start a Hinglish question (shop, ghar, gaadi, bijli…) and known thing words are not names |
+
+**Runners:** every runner (`run_s3`, `run_e3`, `run_e4`, `run_e5`, `run_scale`, `run_heldout`) now records, for each
+task, the saved memories given to the model or used by code (`given`: id, what was said, kind) and the memory lines
+the model saw. The answer carries their ids (`Answer.given`).
+
+**Checks:**
+- All tests pass (953).
+- Development-set routes (255 questions) against S6b: 2 changed, both now right ("Kal kya payment karna hai?", "Is
+  there any bill this week?"). Expected-route agreement is 162/180. One change went the wrong way during the work
+  ("How much will I spend on Netflix and the house help next month?" became a lookup); the rule was narrowed before
+  the tag.
+
+**Tag:** `s6c-final`. No score: the next measurement is a fresh set.

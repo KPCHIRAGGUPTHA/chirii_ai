@@ -40,7 +40,7 @@ PLAN = re.compile(r"\b(plan|planner|schedule|agenda|timetable for my)\b|\bmy (da
 STATUS = re.compile(r"^\s*(did|have|has|is|are|was|were|do|does)\b.*\b(paid|pay|taken|took|done|submitted|collected|finished|"
                     r"booked|renewed|cleared|settled|returned|delivered|pending|owe|due)\b|^\s*did i\b", re.I)
 LIST_WORDS = re.compile(r"\b(what|which|any|anything|due|pay|payments?|bills?|fees?|coming up|upcoming|happening|have|on|dates?|kya|"
-                        r"how much)\b", re.I)
+                        r"how much|kitna|kitne|kitni)\b", re.I)   # S6c: the Hindi "how much" words too
 STILL_TO_PAY = re.compile(r"\bstill (have to|need to|got to)? ?pay\b|\b(unpaid|outstanding)\b", re.I)
 MEANING = re.compile(r"^\s*(what did (i|the|my)|what does|what do(es)? \w+ want|what should i (take|carry|bring|remember)|which topics|"
                      r"where did|where is|what do i need to (buy|carry|take|bring|get)|what was|anything special|tell me about the)\b", re.I)
@@ -58,6 +58,16 @@ DATED_ASK = re.compile(r"\b(due|pay|payments?|bills?|fees?|coming up|upcoming|ha
 # S6b: money owed between the person and someone named is always the person's own business, never general knowledge
 OWED_ANY = re.compile(r"\b(udhaa?r|baaki|baki|owes?|owed|owing|borrow|borrowed|lent|lend|loaned)\b", re.I)
 HINDI_OF = {"ka", "ki", "ke", "ko", "ne", "se", "ji"}
+AMOUNT_ASK = re.compile(r"\b(how much|amount|kitna|kitne|kitni)\b", re.I)
+PAY_HI = re.compile(r"\b(dena|dene|deni|bharna|bharne|bharni|chukana|chukane)\b", re.I)
+RECEIVE_HI = re.compile(r"\b(lena|lene|leni|milne|milenge)\b", re.I)
+PERIOD_MONEY = re.compile(r"\b(pay|payments?|bills?|fees?|dues|emis?|rent|paise|paisa|rupay[ea]|dena|dene|deni|lena|lene|leni|"
+                          r"bharna|bharne|bharni|chukana|chukane|kya kya|kaam)\b", re.I)
+# S6c: ordinary nouns that start a Hinglish question ("Shop ka insurance…", "Ghar ka rent…") are not names
+NOT_FIRST_NAMES = {"shop", "dukaan", "dukan", "ghar", "house", "home", "office", "school", "college", "bank", "car", "bike",
+                   "gaadi", "gadi", "scooty", "scooter", "phone", "mobile", "flat", "society", "building", "hostel", "mess",
+                   "class", "team", "company", "family", "gas", "bijli", "light", "water", "paani", "pani", "doctor", "kiraya",
+                   "electricity", "internet", "wifi", "tv", "fridge", "ac", "insurance", "loan", "emi", "exam", "result"}
 LOOKUP = re.compile(r"^\s*(when|what time|how much|how many|what is|what's|where|who|which|(by|till|until) when)\b|\b(kab|kitna|kitni|kya hai)\b", re.I)
 # S4f: "By when…?" asks for one deadline, not for what falls in a period (run (e4): read as "today")
 DEADLINE = re.compile(r"^\s*(by|till|until) when\b|\bdeadline\b|\blast date\b", re.I)
@@ -129,7 +139,8 @@ def specific_terms(question: str) -> List[str]:
         # S6b: a capitalised first word is a name when it owns something ("Karthik's PTA meeting is when?",
         # "Shinde ka udhaar…"); before, every first word was skipped as ordinary sentence capitals
         owns = word.endswith("'s") or (i + 1 < len(words) and words[i + 1].lower() in HINDI_OF)
-        first_name = i == 0 and clean[:1].isupper() and owns and not RELATIONS.fullmatch(lower)
+        first_name = (i == 0 and clean[:1].isupper() and owns and not RELATIONS.fullmatch(lower)
+                      and lower not in NOT_FIRST_NAMES and SYNONYMS.get(lower, lower) not in SPECIFIC_THINGS)
         is_name = (i > 0 and clean[:1].isupper()) or (clean.isupper() and len(clean) >= 2) or first_name
         if is_name and lower not in {n.lower() for n in names}:
             names.append(clean)
@@ -190,9 +201,12 @@ def needed_terms(terms: List[str]) -> List[str]:
 
 def window_focus(question: str) -> List[str]:
     focus = []
-    if OWED_TO_ME.search(question):
+    # S6c: Hindi words for paying (dena, bharna) and receiving (lena); a question can ask for both ("dene ya lene")
+    receive = bool(OWED_TO_ME.search(question) or RECEIVE_HI.search(question))
+    pay = bool(PAY.search(question) or PAY_HI.search(question))
+    if receive:
         focus.append("owed")
-    elif PAY.search(question):
+    if pay and (not receive or PAY_HI.search(question)):
         focus.append("pay")
     if TODO.search(question) and "pay" in focus:
         focus.append("todo")
@@ -245,6 +259,10 @@ def route_by_rules(question: str, today: date, items: Optional[List[Dict[str, An
     # Asking an assistant what is planned, due or coming up is always about the person's own memory
     if PLAN.search(question) or (period and re.search(r"\b(anything|due|coming up|upcoming|happening|pending|on)\b", question, re.I)):
         personal = True
+    # S6c: money to pay or receive in a period is always the person's own, in English or Hindi ("Next 10 days mein kya
+    # kya paise dene hain?", "Is hafte kya bharna hai?", "Bills this weekend?")
+    if period and PERIOD_MONEY.search(question):
+        personal = True
     window = (period.start, period.end) if period else None
 
     def r(kind, **kw):
@@ -285,6 +303,11 @@ def route_by_rules(question: str, today: date, items: Optional[List[Dict[str, An
     if STILL_TO_PAY.search(question):
         named = window is not None
         return r("window", window=window or (today, today + timedelta(days=90)), focus=window_focus(question) if PAY.search(question) else ["pay"], named=named)
+    # S6c: the amount of one named thing in a period ("What's the final amount for Patel Stores this month?", "How much is
+    # the Airtel bill this month?") is a lookup of that item, not a list of the period
+    named_here = [t for t in specific if t.startswith("!") and any(term_matches(t, i["text"]) for i in items)]
+    if period and named_here and AMOUNT_ASK.search(question) and not re.search(r"\b(all|total|everything|kya kya|spend|spent|altogether|together|and|aur)\b", question, re.I):
+        return r("lookup")
     note_question = bool(NOTE_ASK.search(question)) and not DATED_ASK.search(question)
     if period and (LIST_WORDS.search(question) or period.kind == "event") and not note_question:
         if period.kind == "weekday" and not PAY.search(question):

@@ -265,7 +265,12 @@ def medicine_text(medicines: List[Dict[str, Any]]) -> str:
         name = first_clause(m["text"])
         name = re.sub(r"^\s*I take\s+", "", name, flags=re.I)
         name = re.split(r"\s+(after|before|at|in the|every)\b", name, maxsplit=1)[0]
-        parts.append(f"{name} ({', '.join(m['dose_times'])})" if m["dose_times"] else name)
+        # S6c: a medicine with a clock time and no named dose time ("Telmisartan at 7 am every day") keeps its time
+        clock = [say_time(t) for t in [m.get("time"), *(m.get("other_times") or [])] if t]
+        if m["dose_times"]:
+            parts.append(f"{name} ({', '.join(m['dose_times'])}" + (f", {', '.join(clock)}" if clock else "") + ")")
+        else:
+            parts.append(f"{name} ({', '.join(clock)})" if clock else name)
     return "Medicines: " + "; ".join(parts) + "."
 
 

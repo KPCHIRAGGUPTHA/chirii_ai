@@ -220,6 +220,7 @@ class Answer:
     route: str = "-"                         # S4c: one of router.ROUTES
     label: str = ""                          # S4c: "From your memory", "Calculated", "General knowledge", "Writing help"…
     full_text: Optional[str] = None          # S6: the complete list when `text` is the summary of a long one
+    given: List[int] = field(default_factory=list)   # S6c: ids of the saved memories given to the model (or used by code)
 
 
 def join_continuation(lead: str, closing: str) -> Tuple[str, str]:
@@ -315,6 +316,7 @@ class Assistant:
             short = summary.summarise(answer.text)          # S6: a long list is summarised; the full one is kept
             if short is not None:
                 answer.full_text, answer.text = answer.text, short
+        answer.given = [i["id"] for i in items]
         answer.unconfirmed = self.unconfirmed_used(answer.full_text or answer.text, items, today)
         if answer.unconfirmed:
             titles = "; ".join(f"\"{t}\"" for t in answer.unconfirmed)

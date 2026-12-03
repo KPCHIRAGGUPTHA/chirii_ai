@@ -106,8 +106,19 @@ def deadline_day(words: str, today: date, before: bool) -> Optional[date]:
     return None
 
 
+HINDI_PERIODS = [   # S6c: Hindi period words read as their English meaning ("agle 5 din" = "next 5 days")
+    (r"\b(?:agle|agli|agla|aane wale|aane waale)\s+(\d{1,2})\s+(?:din|dino|dinon)\b", r"next \1 days"),
+    (r"\b(?:agle|agli|agla)\s+(?:hafte|hafta|week)\b", "next week"),
+    (r"\b(?:is|iss)\s+(?:hafte|hafta)\b", "this week"),
+    (r"\b(?:agle|agla)\s+(?:mahine|mahina)\b", "next month"),
+    (r"\b(?:is|iss)\s+(?:mahine|mahina)\b", "this month"),
+]
+
+
 def read_period(question: str, today: date, items: Optional[List[Dict[str, Any]]] = None) -> Optional[Period]:
     q = question.lower().replace("’", "'")
+    for pattern, english in HINDI_PERIODS:
+        q = re.sub(pattern, english, q)
     # counts of days and weeks
     m = re.search(r"\b(?:next|coming|following)\s+(\d{1,2}|" + "|".join(NUMBER_WORDS) + r")\s+(days?|weeks?)\b", q)
     if m:

@@ -36,6 +36,8 @@ _ORD = r"(\d{1,2})(?:st|nd|rd|th)"
 MONTHLY = re.compile(rf"(?:\bon\s+)?(?:\bthe\s+)?\b{_D}\s+(?:of\s+)?(?:every|each)\s+month\b|\b{_ORD}\s+of\s+(?:the\s+)?month\b"
                      rf"|\bevery\s+month\s+on\s+(?:the\s+)?{_D}\b|\bmonthly\s+on\s+(?:the\s+)?{_D}\b", re.I)
 _WDX = _WD + r"|mon|tues?|wed|thur?s?|fri|sat|sun"  # short forms only after "every", where they can't be other words
+# "every" is required: "from Monday to Friday next week" is one week's range, not a weekly repeat
+WEEK_RANGE = re.compile(rf"\bevery\s+({_WDX})\s*(?:to|till|through|-|–)\s*({_WDX})\b|\b(?:every|on)\s+weekdays?\b", re.I)
 WEEKLY = re.compile(rf"\bevery\s+((?:{_WDX})(?:\s*,\s*(?:{_WDX}))*(?:\s*(?:,\s*)?(?:and|&)\s+(?:{_WDX}))?)\b", re.I)
 NEXT_WEEKDAY = re.compile(rf"\b(?:(?:next|this|on)\s+)?({_WD})\b(?:\s+ko\b)?", re.I)
 # A day with no month ("by the 15th", "22nd", "18 tareekh") is the next such day from when it was said
@@ -70,6 +72,8 @@ PAID = re.compile(r"(?<!\bbe )(?<!\bto )\bpaid\b", re.I)
 MOVED = re.compile(r"^\s*correction\b|\b(moved|postponed|rescheduled|extended|preponed|shifted|changed)\b|\bnow\s+(?:on|at)\b", re.I)
 CANCELLED = re.compile(r"\b(cancelled|canceled|called off)\b", re.I)
 # S4d: "Returned the library book today", "Patel cleared their dues today": something finished, said when it happened
+AMOUNT_CHANGE = re.compile(r"\b(corrected|revised|reduced|increased|raised|lowered|hiked|updated)\b|"
+                           r"\bnow\s+(?:only\s+|just\s+)?(?:₹|rs\.?\s*|inr\s*)?\d|\b(?:changed|revised|reduced|increased)\s+to\s+(?:₹|rs)", re.I)
 DONE = re.compile(r"\b(returned|sent back|submitted|collected|picked up|finished|completed|renewed|cleared|settled|filed|done)\b", re.I)
 DONE_WHEN = re.compile(r"\b(today|yesterday|just|already|this morning|now)\b", re.I)
 SAME_TIME = re.compile(r"\bsame time\b", re.I)
@@ -302,7 +306,8 @@ def find_dates(text: str, said_on: date) -> Tuple[List[Tuple[int, date]], Option
 def classify(text: str, has_amount: bool, has_date: bool, has_time: bool, weekly: bool) -> str:
     if NOTE_START.search(text):
         return "note"
-    if PAID.search(text) or MOVED.search(text) or CANCELLED.search(text) or (DONE.search(text) and DONE_WHEN.search(text)):
+    if (PAID.search(text) or MOVED.search(text) or CANCELLED.search(text) or (DONE.search(text) and DONE_WHEN.search(text))
+            or (has_amount and AMOUNT_CHANGE.search(text))):
         return "update"
     for kind, pattern in FIRST_RULES:
         if pattern.search(text):
@@ -355,7 +360,14 @@ def extract(text: str, said_on: date) -> Item:
     monthly = MONTHLY.search(clean)
     weekly = WEEKLY.search(clean)
     weekdays = []
-    if weekly:
+    span = WEEK_RANGE.search(clean)
+    if span:
+        # S6c: a range of weekdays ("every Monday to Friday", "Mon-Sat", "every weekday") is every day in it; it was
+        # read as its first day only
+        a, b = ((0, 4) if not span.group(1) else
+                tuple(next(i for i, w in enumerate(WEEKDAYS) if w.lower().startswith(g.lower()[:3])) for g in span.group(1, 2)))
+        weekdays = [WEEKDAYS[(a + k) % 7] for k in range((b - a) % 7 + 1)]
+    elif weekly:
         for short in re.findall(rf"\b({_WDX})\b", weekly.group(1), re.I):
             full = next(w for w in WEEKDAYS if w.lower().startswith(short.lower()[:3]))
             if full not in weekdays:
@@ -381,7 +393,11 @@ def extract(text: str, said_on: date) -> Item:
     if kind == "medicine":
         item.dose_times = [m.group(1).lower() for m in DOSE_TIMES.finditer(text)]
     if kind == "update":
+        # S6c: a new amount ("corrected … now ₹25,900", "revised to ₹8,900") is a change, even when the sentence also says
+        # why ("after I returned the tins"); before, "returned … now" was read as done and the bill marked paid
+        changed_amount = bool(amounts) and AMOUNT_CHANGE.search(text)
         item.action = ("cancelled" if CANCELLED.search(text) else "paid" if PAID.search(text)
+                       else "moved" if changed_amount
                        else "done" if DONE.search(text) and DONE_WHEN.search(text) and not MOVED.search(text) else "moved")
         item.keep_time = bool(SAME_TIME.search(text))
     return item

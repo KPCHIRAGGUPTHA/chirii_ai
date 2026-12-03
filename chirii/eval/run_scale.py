@@ -19,6 +19,7 @@ from chirii.app.memory import store as store_module
 from chirii.app.memory.embeddings import FastEmbedder
 from chirii.app.memory.store import MemoryStore
 from chirii.app.memory.vault import new_key
+from chirii.eval.given import given_memories
 from chirii.eval.scoring import score_task
 
 EVAL = REPO_ROOT / "chirii" / "eval"
@@ -64,7 +65,7 @@ def main():
                 a = Assistant(store, model).ask(q["question"], today)
                 task = {**q, "memory": memory, "allow": []}
                 v = score_task(task, a.text)
-                rows.append({"id": q["id"], "store": size, "question": q["question"], "reply": a.text, "route": a.route,
+                rows.append({**given_memories(store, a), "id": q["id"], "store": size, "question": q["question"], "reply": a.text, "route": a.route,
                              "guard": a.guard, "problems": a.problems, "duration_ms": a.duration_ms, "passed": v["passed"],
                              "failures": v["failures"]})
                 print(size, q["id"], "PASS" if v["passed"] else "fail", a.duration_ms, flush=True)

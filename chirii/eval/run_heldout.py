@@ -33,6 +33,7 @@ from chirii.app.llm.client import LLMClient
 from chirii.app.memory.embeddings import FastEmbedder
 from chirii.app.memory.hybrid import HybridExtractor
 from chirii.app.memory.store import MemoryStore
+from chirii.eval.given import given_memories
 from chirii.eval.scoring import score_task
 
 TASKS = REPO_ROOT / "chirii" / "eval" / "heldout_tasks.jsonl"
@@ -101,7 +102,7 @@ def main() -> None:
                                    "understood": result.get("understood")})
             a = Assistant(store, model).ask(t["question"], date.fromisoformat(t["today"]))
             v = score_task(t, a.text)                               # what the person sees first
-            rows.append({"id": t["id"], "persona": t["persona"], "type": t["type"], "today": t["today"],
+            rows.append({**given_memories(store, a), "id": t["id"], "persona": t["persona"], "type": t["type"], "today": t["today"],
                          "question": t["question"], "reply": a.text, "full_text": a.full_text, "route": a.route,
                          "label": a.label, "guard": a.guard, "guard_problems": a.problems, "first_answer": a.first_answer,
                          "duration_ms": a.duration_ms, "passed": v["passed"], "failures": v["failures"],

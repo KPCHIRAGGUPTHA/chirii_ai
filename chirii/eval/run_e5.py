@@ -22,6 +22,7 @@ from chirii.app.memory.store import MemoryStore
 from chirii.eval.chat_scoring import score_chat
 from chirii.eval.run_s2_memory import base_texts
 from chirii.eval.s2_gold import said_on_for
+from chirii.eval.given import given_memories
 from chirii.eval.scoring import score_task
 
 EVAL = REPO_ROOT / "chirii" / "eval"
@@ -51,7 +52,7 @@ def main():
                     store.confirm(result["item"]["id"])
                 a = Assistant(store, model).ask(t["question"], date.fromisoformat(t["today"]))
                 v = score_task(t, a.text) if group in ("memory", "people") else score_chat(t, a.text)
-                rows.append({"id": t["id"], "group": group, "question": t["question"], "reply": a.text, "route": a.route,
+                rows.append({**given_memories(store, a), "id": t["id"], "group": group, "question": t["question"], "reply": a.text, "route": a.route,
                              "expect_route": t["expect_route"], "label": a.label, "expect_label": t["expect_label"], "guard": a.guard,
                              "guard_problems": a.problems, "duration_ms": a.duration_ms, "passed": v["passed"], "failures": v["failures"]})
                 print(group, t["id"], "PASS" if v["passed"] else "fail", a.route, a.label, flush=True)

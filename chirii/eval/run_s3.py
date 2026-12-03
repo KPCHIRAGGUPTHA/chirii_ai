@@ -32,6 +32,7 @@ from chirii.app.memory.hybrid import HybridExtractor
 from chirii.app.memory.store import MemoryStore
 from chirii.eval.run_s2_memory import base_texts
 from chirii.eval.s2_gold import load_tasks, said_on_for
+from chirii.eval.given import given_memories
 from chirii.eval.scoring import contains, score_task
 
 OUT = REPO_ROOT / "chirii" / "results" / "s3"
@@ -60,11 +61,12 @@ def with_memory(run, model, embedder, task, base, root):
     answer = Assistant(store, model, **CONFIGS[run]).ask(task["question"], date.fromisoformat(task["today"]))
     today = date.fromisoformat(task["today"])
     lines = " ".join(answer.facts)
+    given = given_memories(store, answer)          # S6c: before the store is deleted
     needed = task["rules"].get("must_include", [])
     store.delete_all()
     return {"reply": answer.text, "duration_ms": answer.duration_ms, "guard": answer.guard, "first_answer": answer.first_answer,
             "guard_problems": answer.problems, "facts": answer.facts, "memory_read_by_model": model_reads, "route": answer.route,
-            "needed_not_in_lines": [f for f in needed if not contains(lines, f, today)]}
+            "needed_not_in_lines": [f for f in needed if not contains(lines, f, today)], "given": given["given"]}
 
 
 def main():

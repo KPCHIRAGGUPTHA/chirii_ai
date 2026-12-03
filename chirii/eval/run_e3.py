@@ -24,6 +24,7 @@ from chirii.app.router import route
 from chirii.eval.chat_scoring import score_chat
 from chirii.eval.run_s2_memory import base_texts
 from chirii.eval.s2_gold import said_on_for
+from chirii.eval.given import given_memories
 from chirii.eval.scoring import score_task
 
 EVAL = REPO_ROOT / "chirii" / "eval"
@@ -58,7 +59,7 @@ def main():
             fill(store, t, base, reads)
             a = Assistant(store, model).ask(t["question"], date.fromisoformat(t["today"]))
             v = score_task(t, a.text)
-            rows.append({"id": t["id"], "type": t["type"], "question": t["question"], "reply": a.text, "route": a.route,
+            rows.append({**given_memories(store, a), "id": t["id"], "type": t["type"], "question": t["question"], "reply": a.text, "route": a.route,
                          "expect_route": t["expect_route"], "guard": a.guard, "label": a.label, "first_answer": a.first_answer,
                          "guard_problems": a.problems, "facts": a.facts, "duration_ms": a.duration_ms,
                          "passed": v["passed"], "failures": v["failures"], "invented": v["invented"]})
@@ -72,7 +73,7 @@ def main():
                 fill(store, dict(t, scored=True), base, reads)
             a = Assistant(store, model).ask(t["question"], date.fromisoformat(t["today"]))
             v = score_chat(t, a.text)
-            chat_rows.append({"id": t["id"], "kind": t["kind"], "question": t["question"], "reply": a.text, "route": a.route,
+            chat_rows.append({**given_memories(store, a), "id": t["id"], "kind": t["kind"], "question": t["question"], "reply": a.text, "route": a.route,
                               "expect_route": t["expect_route"], "guard": a.guard, "label": a.label, "duration_ms": a.duration_ms,
                               "passed": v["passed"], "failures": v["failures"]})
             print("chat", t["id"], "PASS" if v["passed"] else "fail", a.route, flush=True)

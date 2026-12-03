@@ -68,8 +68,9 @@ fixes, then S7, then O1/O2. The held-out run at `s6-final` stays the result for 
 
 | Stage | What | Dates |
 | :--- | :--- | :--- |
-| S6b | Fix the 8 code-caused held-out failures **by cause**; measured on a new fresh 20-task set | 4 – 11 Dec |
-| S7 | LoRA on Qwen2.5-1.5B-Instruct for the model-caused failure types, plus extraction robustness | 12 – 24 Dec |
+| S6b | Fix the 8 code-caused held-out failures **by cause**; measured on a new fresh 20-task set | done 4 Dec (`s6b-final`, F1 13/20) |
+| S6c | The 4 code-caused F1 gaps and the name side effect; runners record the memories given (no score) | done 4 Dec (`s6c-final`) |
+| S7 | Qwen (LoRA) reads every sentence into a memory, rules validate; Hinglish questions (revised 4 Dec, for approval) | **starts now**: 4 – 24 Dec |
 | O1 | Reminders and a daily brief, in the app; an optional Windows notification | from 26 Dec |
 | O2 | Documents: upload PDF or text, answer only from them | from 26 Dec |
 | O3 | Calendar export (`.ics`) and encrypted data export and import | Jan |
@@ -120,71 +121,111 @@ leave them to S7 for a clean measurement, and add rules afterwards if S7 doesn't
 **Done when:** all existing tests and the new ones pass, `docs/KNOWN_GAPS.md` is updated, the tag `s6b-final` is set,
 F1 is run once and reported, and everything is committed and pushed.
 
-### S7: LoRA fine-tune for the model-caused failures (PROPOSED, 12–24 Dec, for the owner's approval)
+### S7: Qwen reads sentences into memories (REVISED 4 Dec, PROPOSED for the owner's approval; from 4 Dec to 24 Dec)
 
-**Goal.** Train a LoRA adapter on **Qwen2.5-1.5B-Instruct** for the three model-caused failure types in the held-out
-run, plus extraction robustness. Ship it only if every bar below passes; otherwise keep plain Qwen.
+> Revised on the owner's instruction (4 Dec) to broaden the target. The bars, the no-harm checks, the compute plan and
+> the rollback are kept as approved on 3 Dec. The few changes that the broader target forces are marked **(changed)**.
+> Nothing is trained before the owner has checked 20 training examples.
 
-| Failure type | Where it happens | Training target |
+**Goal (changed).** Before, Qwen read a sentence only when the rules gave up. After S7, **Qwen (fine-tuned) reads every
+sentence into a memory item, and the code rules only validate.** Every date, time, amount, weekday and day of the
+month must be grounded in the sentence, as now. Weekdays and "every day" are allowed only with words that say the thing
+repeats. The kind must not contradict a strong rule signal (a payment word means the person pays; "owes me" means
+money to receive). When validation fails, the rules' reading is used and the card asks the person to check. The same
+LoRA also covers **Hinglish questions**. Ship the fine-tune only if every bar passes; otherwise plain Qwen stays, with
+the rules first, as today.
+
+**Target types (changed: broadened).** Training covers these as **types**. Sentences are generated new for each type
+and never copied from any evaluation set.
+
+| Type | Examples of the type (not training sentences) | What the reader must give |
 | :--- | :--- | :--- |
-| Repeats and daily items ("every day at 8 am", "every night", "twice a day", "on the 5th of every month", "every Tue and Fri") | Qwen's JSON extraction when the rules fall back | Correct kind, time(s), weekdays / `day_of_month` / daily, in the extractor's exact JSON format |
-| Changes worded indirectly ("pay him on 21 Oct instead", "shifted to 4 pm", "postponed", "moved to next week", "cancelled", "done") | Qwen's JSON extraction | `kind: update`, the action and the new value, so that code can link it |
-| Hinglish "when" questions ("kab hai", "kab tak", "kitne baje", "kis din") | Qwen's answer wording | The answer gives the date (and the time when asked), from the given memory lines only |
-| Extraction robustness | Qwen's JSON extraction | Typos, Indian English, mixed Hindi words, amounts written as "₹1,500 / 1500 rs / 1.5k", relative dates with `said_on` |
+| Repeats | every day / every night / daily / roz; every Tue and Fri; Monday to Friday; on the 10th of every month; twice a day at 8 am and 8 pm | daily flag, weekdays, day of month, all times |
+| Ranges | exams from 5 to 9 March; on leave 12–16 June; night shift week | date and end date |
+| Corrections and "instead" / "now" changes | "pay him on 21 Oct instead"; "now at 4 pm, same days"; "postponed to…"; "correction: it's on the 14th" | update, its action, the new value |
+| Paid vs changed amounts | "paid ₹2,000 of the ₹5,000"; "paid in full"; "bill corrected, now ₹8,900" | update: paid (with part amount) or changed amount |
+| Money owed vs money to keep ready | "I owe Ravi ₹800"; "keep ₹905 ready for the gas delivery"; "Joshi owes me ₹1,200" | bill or task (the person pays) vs receivable (the person receives) |
+| Receivables | "Rahul will return ₹1,500 on Friday"; "salary credited on the 1st"; "refund of ₹640 due" | receivable or income, amount and date |
+| Appointments vs deadlines | "electrician comes at 3 pm" vs "submit the form by 5 pm"; "parents must attend at 11 am" | appointment vs task, time vs deadline |
+| Hinglish sentences | "Kal subah 10 baje dentist", "har mahine 5 tareekh ko rent ₹15,000" | the same fields as English |
+| Hinglish questions | "kab hai", "kitne baje", "kitna dena hai", "kis din" | an answer with the date, time or amount asked, from the given memory lines only |
+| Robustness | typos, Indian English, ₹1,500 / 1500 rs / 1.5k, relative dates with `said_on` | the same fields |
+
+**Reader output (changed: the JSON has the fields the types need).** The fields are kind, date, end_date, time,
+extra_times, amount, day_of_month, weekdays, every_day and action (for updates: paid, changed, moved, cancelled or done;
+plus paid_amount for a part payment). The app's validation and the item store are extended to read them. This is S7
+code, built and tested on own examples before any evaluation set is run.
 
 **Data.**
 
-- **Generation:** fictional sentences and questions are generated by **Qwen2.5-7B-Instruct** (Apache-2.0, already in
-  `chirii/data/SOURCES.md`), each with its intended answer.
-- **Verification by code:** a pair is kept only if the JSON is valid and in the extractor's schema; every date, time
-  and amount in the target appears in, or is derived from, the sentence and its `said_on`; and, where the S6b rules
-  handle a sentence, the rules agree.
-- **Hand check:** the builder hand-checks a random sample of 100 kept pairs, and the error rate is reported. If it is
-  above 5%, generation is fixed before training.
-- **Size:** about 3,000 extraction pairs and 1,000 answer pairs, plus about 1,000 **replay** pairs: plain Qwen's own
-  answers to general and maths prompts, to protect general ability. Phase 23B lost GSM8K 64.6 → 43.2 without replay.
-- **Recorded:** licences and generation settings in `chirii/data/SOURCES.md` and `DATA_NOTICES.md`. Nothing from
-  non-commercial datasets (alpaca-cleaned, SciQ, PKU-SafeRLHF), and no real personal data.
-- **Contamination:** checked with `phase9/check_contamination.py` (exact, near at Jaccard ≥ 0.8, and contained)
-  against held-out 1, F1, all development sets (S1, dev2–dev5), the fresh extraction sets and S7's own fresh test
-  sets. Any flagged pair is dropped and the count reported. The check must report 0 before training.
+- **How each example is made (changed: the code's values are the answer).** For each type, code first samples a
+  fictional item and fixes its values (kind, dates, times, amounts, people, `said_on`). **Qwen2.5-7B-Instruct**
+  (Apache-2.0, in `chirii/data/SOURCES.md`) then writes one natural sentence (English, Indian English or Hinglish) that
+  says exactly that item. The training target is the code's item, so the label is right by construction whenever the
+  sentence passes verification.
+- **Verification by code:** a sentence is kept only if every date, time and amount in the target is in the sentence or
+  derived from it and its `said_on`, and the sentence has no other date, time or amount. Repeat words must be present
+  when the target repeats and absent when it doesn't. Words for owing, receiving and paying must match the kind. For
+  updates, the earlier sentence it changes is generated too, and code checks the link.
+- **Hinglish answers:** memory lines and a Hinglish question, with a target answer written by the 7B and kept only if
+  it has the asked date, time or amount and no value that isn't in the lines.
+- **Hand check:** the builder checks a random 100 of the kept examples and reports the error rate; above 5%,
+  generation is fixed first. **The owner also checks 20 before training starts** (owner, 3 Dec).
+- **Size:** about 3,000 reader examples (spread over the types), 1,000 Hinglish answer examples, and about 1,000
+  **replay** examples (plain Qwen 1.5B's own answers to general and maths prompts written by the 7B), to protect
+  general ability.
+- **Recorded:** licences and generation settings in `SOURCES.md` and `DATA_NOTICES.md`. Nothing from non-commercial
+  datasets and no real personal data.
+- **Contamination:** `phase9/check_contamination.py` (exact, near at Jaccard ≥ 0.8, and contained) against held-out 1,
+  F1, every development set, the extraction sets, X1 and Q1. Flagged examples are dropped; the check must report 0
+  before training.
 
-**Bars, written and committed before any training** (in `CRITERIA.md`, owner's approval):
+**Evaluation sets, written by a fresh session from `chirii/eval/S7_EVAL_SPEC.md`** (like the held-out set: the fresh
+session sees only the spec, the builder checks format only, and the owner reviews and commits before any training):
+
+- **X1, sentences read into memories (changed: 80 sentences, so the broadened types get the same bar).**
+  - R, repeats and ranges: 20;
+  - C, changes (corrections, instead/now, paid vs changed amounts, cancelled, done): 20;
+  - K, kinds and money (owed vs keep-ready vs receivable, appointments vs deadlines): 20;
+  - M, mixed everyday: 20.
+
+  About a quarter of each group is Hinglish.
+- **Q1, Hinglish questions (changed: when, what time, how much, which day).** 20 questions with their memories.
+
+**Bars, written and committed before any training** (as approved; the per-group bar is applied to the new group K):
 
 | # | Test | Bar |
 | :--- | :--- | :--- |
-| 1 | **Fresh extraction set X1** (written by a fresh session from a short spec, committed before training): 60 sentences, 20 repeat/daily, 20 indirect changes, 20 mixed everyday | Fine-tune at least 17/20 on each targeted group **and** at least 5 better than plain Qwen on it; on the mixed 20, no more than 1 worse than plain Qwen; wrong and not flagged ≤ 2/60 |
-| 2 | **Fresh Hinglish set Q1** (20 "when" questions with memories, written the same way) | At least 17/20 give the right date (and time when asked); invented values 0 |
-| 3 | **S1 eval** (the 50 development tasks, as a no-harm check, not a score) on the S6b system | Plain Qwen against the fine-tune: net loss of at most 2 tasks, McNemar not significant (the 4-bit "within noise" rule in `CRITERIA.md`) |
-| 4 | **GSM8K**, all 1,319, under the 2-point rule in `CRITERIA.md` | Within 2 points of plain Qwen, with the paired comparison. **One setting for both sides:** 256 new tokens as `CRITERIA.md` already says (plain Qwen's December baseline 47.4 is at 256). Phase 18's 64.6 used 512 and is not comparable. If the owner prefers 512, both sides are rerun at 512 on the same machine and day |
-| 5 | **BFCL** (function calling), under the 2-point rule in `CRITERIA.md` | Within 2 points of plain Qwen, same harness and day. If the harness can't be set up on the available GPU, this is reported as not run and the owner decides |
-| 6 | **Q8_0 GGUF faithful** (`phase23/eval_gguf.py`) | X1 and Q1 scores of the Q8_0 file within 1 task of the merged fp16 model |
+| 1 | **X1** (80 sentences; each counted right only if every field of its item is right, and for a change, if the changed item ends with the right values) | Fine-tune at least 17/20 on **each targeted group (R, C, K)** **and** at least 5 better than plain Qwen on it; on the mixed 20 (M), no more than 1 worse than plain Qwen; wrong and not flagged ≤ 2/60 on R, C and K together, and ≤ 1/20 on M. Plain Qwen is run as the reader in the same new pipeline. Today's rules-first system is reported beside them for reference |
+| 2 | **Q1** (20 Hinglish questions) | At least 17/20 pass (the date, time or amount asked, right); invented values 0 |
+| 3 | **S1 eval** (no-harm check, not a score) on the S6c system | Plain Qwen against the fine-tune: net loss of at most 2 tasks, McNemar not significant |
+| 4 | **GSM8K**, all 1,319, under the 2-point rule | Within 2 points of plain Qwen, both sides at **256 new tokens** (owner, 3 Dec), same machine and day |
+| 5 | **BFCL** under the 2-point rule | Within 2 points of plain Qwen, same harness and day; if the harness can't be set up, reported as not run and the owner decides |
+| 6 | **Q8_0 GGUF faithful** | X1 and Q1 scores of the Q8_0 file within 1 task of the merged fp16 model |
 | 7 | All tests, including safety | Pass unchanged |
 
-If every bar passes, the fine-tune ships; if any bar fails, plain Qwen stays. One training run plus at most one
-retry, with changes decided before seeing the test sets (data mix or learning rate only). Then a fresh 20-task set
-(F2), written before training, is run once with each model, task by task, and reported (no decision attached; it
-feeds held-out 2).
+If every bar passes, the fine-tune ships; if any bar fails, plain Qwen stays. One training run plus at most one retry,
+with changes decided before seeing the test sets (data mix or learning rate only). Then a fresh 20-task set (F2),
+written before training, is run once with each model, task by task, and reported (no decision attached; it feeds
+held-out 2).
 
-**Compute.**
+**Compute (as approved).**
 
-- **Kaggle free GPU** (T4 or P100; weekly hour limit): fictional data only, so nothing personal leaves the laptop.
-  - 7B generation: llama.cpp with CUDA or transformers on 2×T4.
-  - LoRA training: `phase23/train_lora.py` settings, adapted. Low rank (r = 16), small learning rate, 1–2 epochs, fp16
-    (the T4 has no bf16).
-- **Fallback:** lab PC 30 (RTX A2000 12 GB) before 30 December, with a `RUN_ON_GPU.md` job file as for the December
-  jobs.
-- **Evaluations:** GSM8K and BFCL run wherever training ran, both sides on the same day.
+- **Kaggle free GPU** (T4 or P100): fictional data only. The training data is built and checked **on the laptop**, then
+  uploaded to Kaggle as a dataset; the notebook trains the LoRA (r = 16, small learning rate, 1–2 epochs, fp16 on the
+  T4), merges it and saves the merged model.
+- **Data generation on the laptop:** Qwen2.5-7B-Instruct as a GGUF in llama-server on the CPU (15 GB RAM, 16 threads).
+  This needs the owner's OK to download the 7B file, about 4.7 GB for Q4_K_M (the writer only phrases sentences; the
+  values come from code). If it is too slow, the same generation script can run on Kaggle.
+- **Fallback:** lab PC 30 before 30 December.
 
-**Output and rollback.**
+**Output and rollback (as approved).**
 
-- **Model files:** the merged model is converted to a **Q8_0 GGUF** with llama.cpp b12359's converter and quantizer.
-  Its SHA-256 and the training commit go into `SOURCES.md`, and its licence (Apache-2.0, derived from Qwen) ships with
-  it. The file is not committed to git, like all model files.
-- **Swappable in config:** a `CHIRII_MODEL_FILE` / `llm_model` setting chooses plain or fine-tuned. llama-server is
-  started with the chosen file; the app code doesn't change.
-- **Rollback:** the plain Q8_0 file stays in `models/qwen/`, untouched. Rolling back is one setting and a server
-  restart, and a test checks that both settings start. The pendrive backup gets the new GGUF and its checksum.
+- **Model files:** the merged model becomes a Q8_0 GGUF; its SHA-256 and the training commit go into `SOURCES.md`, and
+  the file is not committed to git.
+- **Swappable in config:** a setting chooses plain or fine-tuned (and the reader mode: rules-first or Qwen-first).
+- **Rollback:** the plain Q8_0 file stays untouched. Rolling back is one setting and a server restart, and a test
+  checks that both start. The pendrive backup gets the new GGUF and its checksum.
 
 ### O1: reminders and daily brief (from 26 Dec)
 

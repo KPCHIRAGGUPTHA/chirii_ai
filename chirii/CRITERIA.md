@@ -301,3 +301,36 @@ system, with the same settings and marker as the development runs.
 - **Function calling:** BFCL non-live (simple, multiple, parallel, parallel-multiple), with plain Qwen and the
   fine-tune run through the same harness version on the same day. Phase 28 recorded plain Qwen at 82.15% overall,
   but that harness is not in this repository, so the baseline will be re-measured.
+
+### S7: bars and how X1 is scored (owner, 4 Dec 2026, recorded before any training data or training)
+
+The S7 plan in `chirii/PLAN.md` (revised 4 Dec) is approved: X1 has 80 sentences with per-group bars, and Q1 covers
+when, what time and how much. The evaluation sets were written by a fresh session from `chirii/eval/S7_EVAL_SPEC.md`,
+reviewed by the owner and committed (`5f591d1`) before any training data was made.
+
+**Bars** (applied once, to the trained model against plain Qwen, both as the reader in the same pipeline):
+
+| # | Test | Bar |
+| :--- | :--- | :--- |
+| 1 | X1 | At least 17/20 on each of R, C and K **and** at least 5 better than plain Qwen on each; on M, no more than 1 worse than plain Qwen; wrong and not flagged ≤ 2/60 on R, C and K together and ≤ 1/20 on M |
+| 2 | Q1 | At least 17/20 pass the marker; invented values 0 |
+| 3 | S1 eval (no-harm check) | Net loss of at most 2 tasks against plain Qwen, McNemar not significant |
+| 4 | GSM8K, 1,319, 256 new tokens on both sides | Within 2 points of plain Qwen |
+| 5 | BFCL | Within 2 points of plain Qwen (or reported as not run, and the owner decides) |
+| 6 | Q8_0 GGUF | X1 and Q1 within 1 task of the merged fp16 model |
+| 7 | All tests, including safety | Pass unchanged |
+
+**X1 scoring rule.** A sentence counts as right only if:
+- every field in its `gold` matches what the reader produced, after the app's validation and, for group C, after the
+  change is applied to the earlier item;
+- every field missing from `gold` is empty (null, `[]`, or false for `every_day`);
+- **group C exception:** the change's own reading may repeat a value of the earlier item that the change leaves
+  unchanged ("same time", "same due date"), if it matches that earlier item exactly. Any other extra value makes the
+  sentence wrong.
+
+Times are compared as the set in `gold.times`. A sentence is "wrong and not flagged" when it is wrong and its card did
+not ask the person to check it.
+
+**The two sets are not independent.** Q1 reuses about 15 X1 sentences in its memories, so a reader error on one of those
+sentences can fail both an X1 sentence and a Q1 question. The X1 and Q1 results are reported side by side with this
+caveat, and are not treated as two separate pieces of evidence.

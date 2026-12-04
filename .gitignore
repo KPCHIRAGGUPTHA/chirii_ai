@@ -51,3 +51,6 @@ key.check
 models/
 chirii/web/node_modules/
 chirii/web/dist/
+
+# S7 data build: server logs are local only
+chirii/data/s7/server_*.log

@@ -105,6 +105,19 @@ def amount_phrase(rng: random.Random, a: int) -> str:
     return rng.choice(styles)
 
 
+SMALL_BILLS = {"water bill", "gas cylinder", "broadband bill", "mobile recharge", "DTH recharge", "newspaper bill",
+               "milk bill", "bus pass", "electricity bill", "gym membership", "society maintenance"}
+
+
+def bill_range(what: str):
+    """Realistic amounts: household bills are small, fees, premiums, EMIs and suppliers larger."""
+    if what in SMALL_BILLS:
+        return (150, 4000)
+    if what in SUPPLIERS:
+        return (2000, 60000)
+    return (1500, 45000)
+
+
 def ahead(rng: random.Random, said_on: date, lo: int = 1, hi: int = 60) -> date:
     return said_on + timedelta(days=rng.randrange(lo, hi))
 
@@ -183,8 +196,8 @@ def base_event(rng, lang, said_on):
         dp, tp = date_phrase(rng, d, said_on), time_phrase(rng, t, lang)
         return Sample("plain_appointment", lang, said_on, {"kind": "appointment", "date": d.isoformat(), "time": t},
                       f"{what} on {dp} at {tp}", [dp, tp]), what
-    d, a = ahead(rng, said_on, 3, 40), amount_value(rng, 300, 50000)
     what = rng.choice(BILLS + SUPPLIERS)
+    d, a = ahead(rng, said_on, 3, 40), amount_value(rng, *bill_range(what))
     dp, ap = date_phrase(rng, d, said_on), amount_phrase(rng, a)
     return Sample("plain_bill", lang, said_on, {"kind": "bill", "date": d.isoformat(), "amount": a},
                   f"{what} of {ap} due {dp}", [ap, dp]), what
@@ -315,9 +328,9 @@ def t_plain_bill(rng, lang, said_on):
 
 
 def _bill(rng, lang, said_on):
-    d, a = ahead(rng, said_on, 2, 45), amount_value(rng, 200, 40000)
-    dp, ap = date_phrase(rng, d, said_on), amount_phrase(rng, a)
     what = rng.choice(BILLS)
+    d, a = ahead(rng, said_on, 2, 45), amount_value(rng, *bill_range(what))
+    dp, ap = date_phrase(rng, d, said_on), amount_phrase(rng, a)
     return Sample("plain_bill", lang, said_on, {"kind": "bill", "date": d.isoformat(), "amount": a},
                   f"{what} of {ap} due {dp}", [ap, dp])
 
@@ -346,5 +359,5 @@ TYPES: List[Tuple[str, Callable, int]] = [   # name, builder, weight (out of 100
 
 def sample(rng: random.Random) -> Sample:
     name, build, _ = rng.choices(TYPES, weights=[w for _, _, w in TYPES])[0]
-    lang = rng.choices(["en", "in", "hi"], weights=[40, 30, 30])[0]
+    lang = rng.choices(["en", "in", "hi"], weights=[45, 35, 20])[0]
     return build(rng, lang, said_on_day(rng))

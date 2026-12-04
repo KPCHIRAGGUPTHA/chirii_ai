@@ -20,6 +20,7 @@ Stages (run in this order; the 7B writer serves stages 1-3, plain Qwen 1.5B serv
 """
 
 import argparse
+import os
 import hashlib
 import json
 import random
@@ -43,7 +44,7 @@ from chirii.s7.sampler import Sample, sample
 from chirii.s7.verify import problems
 from chirii.s7.writer import Writer
 
-OUT = REPO_ROOT / "chirii" / "data" / "s7"
+OUT = Path(os.environ.get("CHIRII_S7_OUT", REPO_ROOT / "chirii" / "data" / "s7"))   # a pilot can write elsewhere
 SECRET = "s7-data-build-secret-not-used-for-real-data-0000000"
 SEED = 20261204
 LOCK = threading.Lock()
@@ -94,6 +95,28 @@ def example(text: str, said_on: date, target: Dict[str, Any]) -> List[Dict[str, 
     return reader.messages(text, said_on) + [{"role": "assistant", "content": reader.target(target)}]
 
 
+def read_back_problems(writer: Writer, s: Sample, text: str) -> List[str]:
+    """The 7B's own reading of the sentence (temperature 0) must equal the item code fixed, field by field."""
+    # Only where meaning can flip while every value is still right: who pays whom, and Hinglish sentences that are not
+    # changes. (Pilot 2, 4 Dec: the 7B misreads most changes itself, so reading them back would drop exactly the hard
+    # examples; and checking every sentence cut throughput from ~680 to ~170 attempts an hour.)
+    if not hasattr(writer, "read_back"):
+        return []                                            # the offline tests' stand-in writer
+    direction = s.item["kind"] in ("bill", "receivable", "income")   # pilot 3: a supplier's bill phrased "X owes me"
+    if not direction and not (s.lang == "hi" and s.item["kind"] != "update"):
+        return []
+    got = writer.read_back(text, s.said_on)
+    if got is None:
+        return ["read-back: not JSON"]
+    want, read = json.loads(reader.target(s.item)), json.loads(reader.target(got))
+    fields = ("kind", "date", "time", "amount")
+    if direction:                                        # what matters is who pays whom: bill/task vs receivable/income
+        side = lambda kind: "in" if kind in ("receivable", "income") else "out"
+        return [] if side(read["kind"]) == side(want["kind"]) and read["amount"] == want["amount"] else \
+            [f"read-back: {read['kind']} {read['amount']} != {want['kind']} {want['amount']}"]
+    return [f"read-back {k}: {read[k]!r} != {want[k]!r}" for k in fields if read[k] != want[k]]
+
+
 def reader_attempt(i: int, writer: Writer, root: Path) -> Dict[str, Any]:
     rng = random.Random(SEED * 1000 + i)
     s = sample(rng)
@@ -101,11 +124,11 @@ def reader_attempt(i: int, writer: Writer, root: Path) -> Dict[str, Any]:
     try:
         text = writer.sentence(s)
         record["said"] = text
-        found = problems(s, text)
+        found = problems(s, text) or read_back_problems(writer, s, text)
         if s.earlier is not None and not found:
             earlier_text = writer.sentence(s.earlier)
             record["earlier"] = {"said": earlier_text, "said_on": s.earlier.said_on.isoformat(), "item": s.earlier.item}
-            found = [f"earlier: {p}" for p in problems(s.earlier, earlier_text)]
+            found = [f"earlier: {p}" for p in problems(s.earlier, earlier_text) or read_back_problems(writer, s.earlier, earlier_text)]
             if not found and not links(s.earlier, earlier_text, s, text, root, f"link{i}"):
                 found = ["the change does not link to the earlier sentence"]
     except Exception as e:                                   # noqa: BLE001 - a failed call is recorded, not fatal

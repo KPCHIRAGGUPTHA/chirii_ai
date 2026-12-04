@@ -181,6 +181,8 @@ def allowed_facts(task: Dict[str, Any]) -> Tuple[Set[Tuple[int, int]], Set[int]]
                 dates.add((d.day, d.month))
         if item.get("amount") is not None:
             amounts.add(item["amount"])
+        if item.get("paid_amount") is not None:          # S7 Q1: a part payment in an update is a saved amount too
+            amounts.add(item["paid_amount"])
         if item.get("day_of_month"):
             dates |= {(item["day_of_month"], month) for month in range(1, 13)}
         amounts |= set(item.get("other_amounts", []))

@@ -28,7 +28,8 @@ PERSONAS = ["priya", "lakshmi", "ramesh", "sharada", "arjun"]
 TYPES = ["lookup", "date_window", "plan", "unknown", "semantic", "update"]
 ITEM_TYPES = {"bill", "appointment", "task", "medicine", "routine", "important_date", "exam", "travel", "shift", "income",
               "receivable", "note", "person", "profile", "update"}
-ITEM_FIELDS = {"type", "title", "date", "end_date", "time", "amount", "day_of_month", "weekdays", "status", "every_day"}
+ITEM_FIELDS = {"type", "title", "date", "end_date", "time", "amount", "paid_amount", "day_of_month", "weekdays", "status",
+               "every_day"}
 WEEKDAYS = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 TASK_FIELDS = {"id", "persona", "type", "today", "question", "memory", "rules", "allow", "note", "scored"}
 RULE_KEYS = {"must_include", "must_not", "order", "flag_clash", "abstain", "consistent", "no_the_user"}
@@ -108,11 +109,15 @@ def task_problems(task: Dict[str, Any]) -> Tuple[List[str], List[str]]:
                 item_dates.add(item[key])
         if "time" in item and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(item["time"])):
             errors.append(f"{where}: item.time must be HH:MM")
-        if "amount" in item:
-            if not isinstance(item["amount"], int):
-                errors.append(f"{where}: item.amount must be whole rupees")
-            else:
-                item_amounts.add(item["amount"])
+        for key in ("amount", "paid_amount"):
+            if key in item:
+                if not isinstance(item[key], int) or isinstance(item[key], bool) or item[key] < 0:
+                    errors.append(f"{where}: item.{key} must be whole rupees")
+                else:
+                    item_amounts.add(item[key])
+        # S7: a part payment ("paid ₹2,000 of it") is given as paid_amount, only in an update item
+        if "paid_amount" in item and item.get("type") != "update":
+            errors.append(f"{where}: item.paid_amount is only for an item of type update")
         if "day_of_month" in item and not (isinstance(item["day_of_month"], int) and 1 <= item["day_of_month"] <= 31):
             errors.append(f"{where}: item.day_of_month must be 1-31")
         if "weekdays" in item and not (isinstance(item["weekdays"], list) and set(item["weekdays"]) <= WEEKDAYS):

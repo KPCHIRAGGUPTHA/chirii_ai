@@ -142,6 +142,10 @@ The answer must give **what is asked: the date, the time, the amount, or the day
 Every date and amount a right answer needs must be in some `item` or in `allow`. The marker also rejects any date or
 amount that isn't justified by the memories.
 
+*(Added 4 December 2026.)* A memory item of type `"update"` that records a part payment may give it as `paid_amount`
+(whole rupees), as in X1's change results: `{"type": "update", "paid_amount": 2000}`. It counts as a saved amount, like
+`amount`. `paid_amount` is allowed only in an `update` item.
+
 ```json
 {"id": "Q-00", "persona": "example", "type": "update", "today": "2027-04-10", "question": "Car service ab kis din hai?", "memory": [{"said": "Car service on 14 April at 10 am.", "said_on": "2027-04-01", "item": {"type": "appointment", "date": "2027-04-14", "time": "10:00"}}, {"said": "Garage called, car service moved to 16 April, same time.", "said_on": "2027-04-05", "item": {"type": "update", "date": "2027-04-16"}}, {"said": "Gas bill ₹980 due 18 April.", "said_on": "2027-04-06", "item": {"type": "bill", "date": "2027-04-18", "amount": 980}}], "rules": {"must_include": [{"date": "2027-04-16"}], "must_not": [{"date": "2027-04-14"}]}, "allow": [], "note": "Moved from 14 to 16 April.", "scored": true}
 ```

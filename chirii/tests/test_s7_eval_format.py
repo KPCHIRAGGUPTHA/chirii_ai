@@ -68,3 +68,38 @@ def test_q1_well_formed_and_problems(tmp_path):
     errors, _ = check_tasks(write(tmp_path / "s7_q1.jsonl", rows), "q1")
     text = "\n".join(errors)
     assert "is not one of" in text and "tasks, not 4" in text
+
+
+# paid_amount in a Q1 update item (added 4 Dec): accepted by the check, counted as a saved amount by the marker
+
+def part_paid_task():
+    return {"id": "Q-01", "persona": "priya", "type": "update", "today": "2027-05-12", "question": "Dhobi ko kitna diya abhi tak?",
+            "memory": [{"said": "Dhobi bill ₹1,800 due 20 May.", "said_on": "2027-05-02", "item": {"type": "bill", "date": "2027-05-20", "amount": 1800}},
+                       {"said": "Paid ₹600 of the dhobi bill today.", "said_on": "2027-05-10", "item": {"type": "update", "paid_amount": 600}}],
+            "rules": {"must_include": [{"amount": 600}]}, "allow": [], "note": "₹600 paid so far.", "scored": True}
+
+
+def test_paid_amount_in_an_update_is_accepted_and_justifies_the_amount():
+    from chirii.eval.check_heldout_format import task_problems
+    from chirii.eval.scoring import score_task
+    task = part_paid_task()
+    errors, warnings = task_problems(task)
+    assert errors == [] and warnings == []
+    assert score_task(task, "Aapne dhobi ko abhi tak ₹600 diye hain.")["passed"]
+
+
+def test_paid_amount_outside_an_update_or_not_whole_rupees_is_an_error():
+    from chirii.eval.check_heldout_format import task_problems
+    task = part_paid_task()
+    task["memory"][0]["item"]["paid_amount"] = 200
+    task["memory"][1]["item"]["paid_amount"] = "₹600"
+    text = "\n".join(task_problems(task)[0])
+    assert "paid_amount is only for an item of type update" in text and "item.paid_amount must be whole rupees" in text
+
+
+def test_without_paid_amount_the_part_payment_would_be_invented():
+    from chirii.eval.scoring import score_task
+    task = part_paid_task()
+    del task["memory"][1]["item"]["paid_amount"]
+    task["rules"] = {"must_include": [{"text": ["dhobi"]}]}
+    assert not score_task(task, "Aapne dhobi ko abhi tak ₹600 diye hain.")["passed"]

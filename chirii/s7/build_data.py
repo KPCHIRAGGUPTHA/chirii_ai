@@ -173,12 +173,20 @@ def reader_examples() -> List[Dict[str, Any]]:
             out.append({"id": f"t{r['type'][:3]}{r['i']}", "stage": "reader", "source": "template", "type": r["type"],
                         "kind": r["item"]["kind"], "lang": r["lang"], "text": r["said"], "said_on": r["said_on"],
                         "item": r["item"], "messages": example(r["said"], date.fromisoformat(r["said_on"]), r["item"])})
+    # every 7B Hinglish sentence is replaced by a code-template sentence on the same item (owner, 5 Dec)
+    rewrites = {r["i"]: r for r in rows("rework_hinglish.jsonl")} if (OUT / "rework_hinglish.jsonl").exists() else None
     for r in rows("reader_attempts.jsonl"):
         if not r["kept"]:
             continue
+        said, extra = r["said"], {}
+        if rewrites is not None and r["lang"] == "hi":
+            rw = rewrites.get(r["i"])
+            if not rw or not rw["kept"]:
+                continue
+            said, extra = rw["said"], {"source": "template", "hinglish": True, "template": rw["template"]}
         out.append({"id": f"r{r['i']}", "stage": "reader", "type": r["type"], "kind": r["item"]["kind"], "lang": r["lang"],
-                    "text": r["said"], "said_on": r["said_on"], "item": r["item"],
-                    "messages": example(r["said"], date.fromisoformat(r["said_on"]), r["item"])})
+                    "text": said, "said_on": r["said_on"], "item": r["item"], **extra,
+                    "messages": example(said, date.fromisoformat(r["said_on"]), r["item"])})
         if r.get("earlier"):
             e = r["earlier"]
             out.append({"id": f"r{r['i']}e", "stage": "reader", "type": "plain_" + e["item"]["kind"], "kind": e["item"]["kind"],
@@ -484,7 +492,10 @@ def rebalance(examples: List[Dict[str, Any]]):
             f"({earlier} kept) are extra examples, not in these counts. Replay examples (plain Qwen answers) are not "
             f"rebalanced. Code-template sentences (monthly bills and income, written without the 7B) are in these "
             f"counts, are cut first when a group is over its cap, and are kept to at most {balance.TEMPLATE_SHARE:.0%} "
-            f"of the reader's main sentences: {sum(1 for e in kept if e.get('source') == 'template')} kept.\n\n")
+            f"of the reader's main sentences: {sum(1 for e in kept if e.get('source') == 'template' and not e.get('hinglish'))} kept. "
+            f"Every Hinglish reader sentence is also a code template now (the 7B's Hinglish was replaced on the same items, "
+            f"chirii/s7/hinglish.py): {sum(1 for e in kept if e.get('hinglish'))} kept; these are not under the "
+            f"{balance.TEMPLATE_SHARE:.0%} cap.\n\n")
     gap_text = "**Known gaps**\n\n" + ("\n".join(f"- {g}" for g in gaps) if gaps else "- none") + "\n"
     return kept, cut1 + cut2 + cut3 + cut4, head + "\n".join(parts) + "\n" + gap_text, gaps
 
@@ -498,6 +509,8 @@ def stage_finish(args) -> None:
         # the owner's check of 20 (5 Dec): drop sentences the stricter verifier rejects, and the 7B's Hinglish sentences
         # its own fluency check rejects; a change and its earlier sentence go together
         failing = {r["id"] for r in rows("rework_reverify.jsonl") if r["problems"]}
+        rewritten = {e["id"] for e in examples if e.get("hinglish")}
+        failing -= rewritten          # the 7B sentence that failed is gone; its template sentence passed the verifier
         fluency = {r["text"]: r["fluent"] for r in rows("rework_fluency.jsonl")} if (OUT / "rework_fluency.jsonl").exists() else {}
         not_fluent = {e["id"] for e in examples if e["lang"] == "hi" and e.get("source") != "template"
                       and not e.get("parent") and fluency.get(e["text"]) is False}
@@ -506,6 +519,11 @@ def stage_finish(args) -> None:
         rework = {"verifier_dropped": len(failing), "fluency_checked": sum(1 for e in examples if e["lang"] == "hi"
                   and e.get("source") != "template" and not e.get("parent")), "fluency_dropped": len(not_fluent - failing)}
         examples = [e for e in examples if e["id"] not in bad and e.get("parent") not in bad]
+        if (OUT / "rework_hinglish.jsonl").exists():
+            hw = rows("rework_hinglish.jsonl")
+            rework["hinglish_7b_sentences"] = len(hw)
+            rework["hinglish_rewritten_from_templates"] = sum(r["kept"] for r in hw)
+            rework["hinglish_template_failed_dropped"] = sum(not r["kept"] for r in hw)
     if args.no_answers:
         rework["answers"] = "left out this round"
     elif (OUT / "rework_answers.jsonl").exists():
@@ -549,10 +567,17 @@ def stage_finish(args) -> None:
         (OUT / name).write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in part), encoding="utf-8")
     # stratified checks (owner, 5 Dec): the builder's 100 has at least 2 from every group, the owner's 20 has 2 from
     # every family; the two samples share no example
-    earlier_samples = {json.loads(line)["id"] for name in ("check_builder_100_round1.jsonl", "check_owner_20_round1.jsonl")
+    earlier_samples = {json.loads(line)["id"] for name in ("check_builder_100_round1.jsonl", "check_owner_20_round1.jsonl",
+                                                            "check_builder_100_round2.jsonl", "check_owner_20_round2.jsonl",
+                                                            "check_builder_final_50_draw1.jsonl", "check_builder_final_50_draw2.jsonl")
                        if (OUT / name).exists() for line in (OUT / name).read_text(encoding="utf-8").splitlines() if line}
     pool = [e for e in clean if e["stage"] in ("reader", "answers") and e["id"] not in earlier_samples]
-    if args.keep_builder_check:
+    if args.final_check:
+        # the builder's final check before training (owner, 5 Dec): stratified by family, at least 6 from each, none
+        # from an earlier sample; the owner's 20 is not drawn again
+        final = balance.stratified(pool, balance.family, args.final_check, random.Random(SEED + 5), floor=6)
+        parts = ((f"check_builder_final_{args.final_check}.jsonl", final),)
+    elif args.keep_builder_check:
         # the builder's 100 was already checked on this data (with answers); the reader part of the data is the same,
         # so it stands, and only the owner's 20 is drawn again, from what will be trained
         builder = rows("check_builder_100.jsonl")
@@ -604,6 +629,7 @@ def main() -> None:
     parser.add_argument("--types", default="", help="reader stage only: comma-separated type names to top up")
     parser.add_argument("--keep-builder-check", action="store_true", help="finish stage: keep the checked builder's 100")
     parser.add_argument("--no-answers", action="store_true", help="finish stage: leave the Hinglish answers out")
+    parser.add_argument("--final-check", type=int, default=0, help="finish stage: draw only the builder's final check of N")
     parser.add_argument("--fields", default="", help="answers stage only: ask only these fields (date,time,amount)")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)

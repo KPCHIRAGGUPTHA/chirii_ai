@@ -61,6 +61,11 @@ INCOME_HI = [
 ]
 
 
+# at least 20 Hinglish phrasings each (owner, 5 Dec): the lists above are replaced by the Hinglish template set
+from chirii.s7.hinglish import T as _HINGLISH  # noqa: E402
+MONTHLY_HI, INCOME_HI = _HINGLISH["monthly"], _HINGLISH["income"]
+
+
 def day_suffix(d: int) -> str:
     return "th" if 10 <= d % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(d % 10, "th")
 

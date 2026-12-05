@@ -1,6 +1,7 @@
 # S7 training on Kaggle (owner runs it)
 
-**Not before:** the owner has checked the 20 examples in `chirii/data/s7/check_owner_20.jsonl` and said go
+**Not before:** the owner has checked the sample of Hinglish template sentences in
+`chirii/data/s7/SAMPLE_HINGLISH_15.md` (5 Dec; the earlier owner's checks are `CHECK_OWNER_20_round*.md`) and said go
 (`chirii/PLAN.md`, S7). The data is fictional and was built and checked on the laptop; nothing personal goes to
 Kaggle.
 

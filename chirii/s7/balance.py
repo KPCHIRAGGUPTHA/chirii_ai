@@ -18,7 +18,8 @@ from chirii.s7.sampler import sample
 
 READER_SIZE, ANSWER_SIZE = 3000, 1000
 CAP, GAP = 1.5, 0.5
-TEMPLATE_SHARE = 0.10      # code-template sentences stay at most this share of the reader examples (owner, 5 Dec)
+TEMPLATE_SHARE = 0.10      # monthly-bill and income template sentences stay at most this share (owner, 5 Dec); the
+                           # Hinglish rewrites (same items as the 7B wrote, chirii/s7/hinglish.py) are not counted here
 FIELDS = {"date": "when", "time": "what time", "amount": "how much"}
 REPEATS = {"repeat_daily": "daily", "repeat_weekdays": "weekdays", "repeat_weekday_range": "weekday range",
            "repeat_monthly": "monthly", "income": "monthly income", "range": "date range"}
@@ -74,7 +75,7 @@ def downsample(examples: List[Dict[str, Any]], key: Callable[[Dict[str, Any]], O
             # template sentences go first, so the data stays mostly 7B-written
             ordered = sorted(members, key=lambda e: e["id"])
             rng.shuffle(ordered)
-            ordered.sort(key=lambda e: e.get("source") != "template")
+            ordered.sort(key=lambda e: e.get("source") != "template" or bool(e.get("hinglish")))
             for e in ordered[:len(members) - cap]:
                 dropped_ids.add(e["id"])
     kept = [e for e in examples if e["id"] not in dropped_ids and drop_with(e) not in dropped_ids]
@@ -131,8 +132,8 @@ def stratified(pool: List[Dict[str, Any]], key: Callable, n: int, rng: random.Ra
 def cap_templates(examples: List[Dict[str, Any]], rng: random.Random) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Cut template sentences at random until they are at most TEMPLATE_SHARE of the reader's main sentences."""
     main = [e for e in examples if e["stage"] == "reader" and not e.get("parent")]
-    templ = sorted((e for e in main if e.get("source") == "template"), key=lambda e: e["id"])
-    model = len(main) - len(templ)
+    templ = sorted((e for e in main if e.get("source") == "template" and not e.get("hinglish")), key=lambda e: e["id"])
+    model = sum(1 for e in main if e.get("source") != "template")
     allowed = int(TEMPLATE_SHARE * model / (1 - TEMPLATE_SHARE))
     if len(templ) <= allowed:
         return examples, []
@@ -141,6 +142,8 @@ def cap_templates(examples: List[Dict[str, Any]], rng: random.Random) -> Tuple[L
 
 
 def family(e: Dict[str, Any]) -> str:
+    if e.get("hinglish"):
+        return "hinglish template"
     if e.get("source") == "template":
         return "template"
     if e["stage"] == "answers":
@@ -151,6 +154,8 @@ def family(e: Dict[str, Any]) -> str:
 
 
 def stratum(e: Dict[str, Any]) -> str:
+    if e.get("hinglish"):
+        return "hinglish template"
     if e.get("source") == "template":
         return "template: " + e["type"]
     if e["stage"] == "answers":

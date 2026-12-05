@@ -120,6 +120,9 @@ DAY_PARTS = {   # a word for part of the day, and the clock times (minutes) it c
     "evening": (re.compile(r"\b(evening|shaam)\b", re.I), lambda m: 15 * 60 <= m < 21 * 60),
     "night": (re.compile(r"\b(night|tonight|raat)\b", re.I), lambda m: m >= 18 * 60 or m < 4 * 60),
 }
+PAYMENT_WORDS = re.compile(r"\b(pay|paid|paying|payment|due|bhar|bhara|bhar diya|chuka\w*)\b", re.I)
+FASTING = re.compile(r"\bfast(ing)?\b", re.I)
+RECEIVED = re.compile(r"\b(got|received|was refunded|was returned|have been refunded)\b", re.I)
 STOP = {"the", "for", "from", "with", "and", "visit", "class", "classes", "session", "appointment", "bill", "fee", "fees"}
 
 
@@ -167,6 +170,16 @@ def meaning_problems(sample: Sample, s: str) -> List[str]:
         found = MONEY_WORDS.search(s)
         if found:
             out.append(f"money word {found.group(0)!r} in a {kind} item")
+    # a change that is done or cancelled says nothing about paying (builder's final check, 5 Dec: "Annapurna Flour Mill
+    # payment done today" was labelled done; it reads as paid)
+    if kind == "update" and item.get("action") in ("done", "cancelled") and PAYMENT_WORDS.search(s):
+        out.append(f"reads as a payment ({PAYMENT_WORDS.search(s).group(0)!r}) for a {item['action']} change")
+    # fasting only before a medical visit (final check, 5 Dec: "visit the bank on Apr 3 at 6:15 pm for fasting")
+    if FASTING.search(s) and not re.search(r"blood test|doctor", about or s, re.I):
+        out.append("fasting for a visit that is not medical")
+    # money still to come is not said as already received (final check, 5 Dec: "Got Rs 13,500 refund from Flipkart")
+    if kind == "receivable" and RECEIVED.search(s):
+        out.append(f"says the money already came ({RECEIVED.search(s).group(0)!r})")
     # a word for part of the day must fit every time said
     times = [minutes(t) for t in [item.get("time"), *item.get("extra_times", [])] if t]
     parts = [fits for pattern, fits in DAY_PARTS.values() if pattern.search(s)]

@@ -1163,3 +1163,66 @@ validation (3,946 reader, of them 296 template; 1,000 replay); contamination 0. 
 fluency check does not catch them. Options: drop them (Hinglish sentences would then come only from the monthly and
 income templates), or write Hinglish reader sentences from code templates as was done for monthly and income.
 **Owner's round-2 20:** `CHECK_OWNER_20.md`, from the reader data that would be trained. Nothing is trained.
+
+### S7 data, round 3: Hinglish from templates, final check of 50 (5 December 2026; nothing trained)
+
+**Owner's round-2 check of 20: 1 wrong (5%):** #1 r214, a 7B Hinglish sentence where "se" makes the meaning unclear.
+The other 19 are ok. Verdicts are in `CHECK_OWNER_20_round2.md`. r214 is replaced below, like every 7B Hinglish sentence.
+The round-2 check files are renamed `*_round2`.
+
+**X1 scorer: part payment.** No X1 scorer existed yet; `chirii/eval/check_s7_eval.py` only checks the format. It is
+now written (`chirii/s7/x1_scoring.py`, following the CRITERIA X1 rule) without opening X1:
+- a part_paid reading's `amount` (paid now) is scored against gold `result.paid_amount`, which is what the earlier item
+  had paid plus this amount;
+- paid, cancelled and done map to `result.status`;
+- a moved or changed reading maps to the result's new values, and repeating an unchanged value exactly is allowed
+  (the group C exception);
+- times are compared as a set (`time` + `extra_times`).
+
+There are 4 tests, all on made-up items (`chirii/tests/test_s7_x1_scoring.py`).
+
+**Hinglish reader sentences now come from code templates.**
+- `chirii/s7/hinglish.py` has at least 20 phrasings per type, using ko / tak / baje / har / roz / dena hai / lena hai / aayega.
+- All 364 Hinglish sentences the 7B wrote were replaced on the same items: same values, same day said, same earlier
+  English sentence for a change.
+- 364 of 364 pass the verifier. A change sentence names the earlier item by construction (the link check).
+- Clock times always carry the part of the day or am/pm. A date range repeats the month ("3 March se 7 March tak"),
+  because the app's parser misses the first date in "3 se 7 March".
+- The monthly-bill and income templates now draw their Hinglish phrasings from the same set (20 each). The template
+  stage was re-run and kept all 350.
+
+**Final check of 50** (stratified by family, at least 6 each, none from any earlier sample). The builder checked it by hand:
+- **Draw 1: 1 wrong.** r1796 "Annapurna Flour Mill payment done today" is labelled done but reads as paid. 26 done
+  changes in the data had payment words. New verifier rule: a done or cancelled change has no payment words. All data
+  re-verified: **43 dropped**.
+- **Draw 2: 3 wrong.** r1857 "visit the bank … for fasting" and r547 "passport office … and fast" (doubtful, counted
+  wrong) come from the sampler adding "fasting" to any appointment. r3326 "Got Rs 13,500 refund" describes money
+  already received, but the label says it is still due. New rules: fasting only before a medical visit; money still
+  to come is not said as received. All data re-verified: **30 more dropped**.
+- **Draw 3: 0 of 50 wrong**, 0 in every family (`CHECK_BUILDER_FINAL_50.md`). The earlier draws are kept as
+  `CHECK_BUILDER_FINAL_50_draw1.md` and `_draw2.md`.
+- With 6–13 examples per family, 0 of 50 puts the true error rate probably below about 6% overall (95% upper bound);
+  it does not show it is zero.
+
+**Sample of 15 for the owner** (`SAMPLE_HINGLISH_15.md`; one per type, from the training data). While drawing it, the
+builder found that "Mess fee cancel, mat jaana" ("don't go") makes no sense for a fee. That phrasing was replaced by
+"…cancel, list se hata do"; no other sentence used it, and the checked 50 are unchanged.
+
+**Training data now (reader + replay; Hinglish answers left out):**
+- 4,617 train + 242 validation; contamination 0.
+- 3,859 reader examples and 1,000 replay. The reader has 3,173 main sentences: 363 Hinglish templates, 281
+  monthly/income templates, and the rest written by the 7B in English or Indian English.
+- Templates are **20% of the main sentences**. The 10% cap applies to the monthly/income templates only; the
+  Hinglish rewrites replace 7B sentences on the same items rather than adding new ones.
+- Hinglish is 13% of main sentences against a 20% target (0.69: low, but not a gap).
+- Reader tables have no known gaps; the answer tables are empty by design.
+- SHA-256 values are in `manifest.json`.
+
+**Logged, not fixed:**
+- The earlier sentence of a change carries its row's language tag, so 116 English earlier sentences are tagged "hi".
+  Tables count main sentences only, so they are unaffected.
+- The sampler's "fasting" extra and its done-on-bills action are design causes; the verifier now filters them.
+- The Hinglish fluency check is no longer used: no 7B Hinglish is left.
+
+**Note for the S7 report:** Hinglish answers are not trained this round, so the Q1 bar (≥ 17/20, 0 invented) may not
+improve. **The bar stays as written.** Nothing is trained.

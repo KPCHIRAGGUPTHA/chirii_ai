@@ -296,14 +296,27 @@ def stage_answers(args) -> None:
     log(f"rework answers: {sum(1 for x in out if x.get('kept'))} kept of {len(out)}")
 
 
+def stage_hinglish() -> None:
+    """Every Hinglish reader sentence the 7B wrote, rewritten from code templates on the same item (owner, 5 Dec)."""
+    from chirii.s7 import hinglish
+    out = []
+    for r in rows("reader_attempts.jsonl"):
+        if r["kept"] and r["lang"] == "hi":
+            made = hinglish.make(regenerate(r), r["i"])
+            out.append({"id": f"r{r['i']}", "i": r["i"], "type": r["type"], "was": r["said"], **made})
+    (OUT / "rework_hinglish.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), encoding="utf-8")
+    log(f"hinglish: {sum(r['kept'] for r in out)} of {len(out)} 7B Hinglish sentences rewritten from templates")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=["reverify", "fluency", "answers"])
+    parser.add_argument("stage", choices=["reverify", "fluency", "answers", "hinglish"])
     parser.add_argument("--url", default="http://127.0.0.1:8081/v1")
     parser.add_argument("--model", default="qwen2.5-7b-instruct-q4_k_m")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    {"reverify": lambda a: stage_reverify(), "fluency": stage_fluency, "answers": stage_answers}[args.stage](args)
+    {"reverify": lambda a: stage_reverify(), "fluency": stage_fluency, "answers": stage_answers,
+     "hinglish": lambda a: stage_hinglish()}[args.stage](args)
 
 
 if __name__ == "__main__":

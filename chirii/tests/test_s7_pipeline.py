@@ -1,6 +1,7 @@
 """S7 data pipeline, offline (no model): the sampler, the reader target, the verifier and the link check. Made-up
 sentences only."""
 
+import re
 import json
 import random
 from datetime import date
@@ -212,3 +213,83 @@ def test_fact_lines_show_every_time_and_mark_a_corrected_amount(tmp_path):
             "amount": 37800, "paid_amount": 0, "status": "open", "confirmed": True, "other_dates": []}
     line = fact_line_v2(item, [{"field": "amount", "old_value": "35400", "new_value": "37800"}], date(2027, 9, 20), "Exam fee kitna hai?")
     assert "35.4k" not in line and "with values changed since left out" in line and "₹37,800" in line
+
+
+# ---------------------------------------------------------------- final check before training (5 Dec)
+
+def _hi_samples(n=400):
+    import random
+    from chirii.s7.sampler import sample
+    out = []
+    k = 0
+    while len(out) < n:
+        s = sample(random.Random(90_000 + k))
+        k += 1
+        if s.lang == "hi":
+            out.append(s)
+    return out
+
+
+def test_hinglish_templates_have_twenty_phrasings_per_type():
+    from chirii.s7 import hinglish
+    c = hinglish.counts()
+    per_type = {"receivable": c["receivable_owes"] + c["receivable_return"] + c["receivable_refund"],
+                "owe_by_me": c["owe_dated"] + c["owe"], "repeat_daily": c["daily_medicine"] + c["daily_routine"]}
+    others = {k: v for k, v in c.items() if not k.startswith(("receivable_", "owe", "daily_"))}
+    assert all(v >= 20 for v in {**per_type, **others}.values()), {**per_type, **others}
+
+
+def test_hinglish_templates_pass_the_verifier_on_fresh_items():
+    from chirii.s7 import hinglish
+    samples = _hi_samples()
+    made = [hinglish.make(s, i) for i, s in enumerate(samples)]
+    assert sum(m["kept"] for m in made) >= 0.98 * len(made)
+    assert len({m["template"] for m in made}) > 150          # varied, not one phrasing per type
+
+
+def test_hinglish_change_sentences_name_the_earlier_item():
+    from chirii.s7 import hinglish
+    for i, s in enumerate(x for x in _hi_samples() if x.type_name.startswith("update_")):
+        m = hinglish.make(s, i)
+        assert hinglish.linked(s, m["said"]), m["said"]
+
+
+def test_hinglish_times_always_say_the_part_of_the_day_or_am_pm():
+    import random
+    from chirii.s7.hinglish import hi_time
+    rng = random.Random(1)
+    for t in ("07:00", "09:30", "13:15", "18:45", "21:00", "12:00"):
+        for _ in range(20):
+            p = hi_time(rng, t)
+            assert re.search(r"subah|dopahar|shaam|raat|am|pm|noon", p), p
+
+
+def test_a_done_change_that_reads_as_paid_is_rejected():
+    s = _update_sample("done")
+    assert any("reads as a payment" in p for p in problems(s, "Annapurna Flour Mill payment done today."))
+    assert not any("reads as a payment" in p for p in problems(s, "The car service is done already."))
+
+
+def test_fasting_only_before_a_medical_visit():
+    from chirii.s7.sampler import Sample
+    item = {"kind": "appointment", "date": "2029-04-03", "time": "18:15"}
+    bank = Sample("appointment", "en", date(2029, 3, 20), item, "bank visit on Apr 3 at 6:15 pm, fasting", ["Apr 3", "6:15 pm"])
+    lab = Sample("appointment", "en", date(2029, 3, 20), {**item, "time": "08:15"},
+                 "blood test at the lab on Apr 3 at 8:15 am, fasting", ["Apr 3", "8:15 am"])
+    assert any("fasting" in p for p in problems(bank, "I need to visit the bank on Apr 3 at 6:15 pm for fasting."))
+    assert not any("fasting" in p for p in problems(lab, "Blood test at the lab on Apr 3 at 8:15 am, fasting."))
+
+
+def test_money_still_to_come_is_not_said_as_received():
+    from chirii.s7.sampler import Sample
+    s = Sample("receivable", "in", date(2028, 7, 20), {"kind": "receivable", "date": "2028-08-03", "amount": 13500},
+               "a refund of Rs 13,500 from Flipkart is due to the person by 3 Aug", ["Rs 13,500", "3 Aug"])
+    assert any("already came" in p for p in problems(s, "Got Rs 13,500 refund from Flipkart by 3 Aug."))
+    assert not any("already came" in p for p in problems(s, "Refund of Rs 13,500 from Flipkart due by 3 Aug."))
+
+
+def _update_sample(action):
+    earlier = Sample("plain_bill", "en", date(2028, 3, 10), {"kind": "bill", "date": "2028-03-25", "amount": 20000},
+                     "Annapurna Flour Mill of ₹20,000 due 25 March", ["₹20,000", "25 March"])
+    return Sample(f"update_{action}", "in", date(2028, 3, 22), {"kind": "update", "action": action},
+                  f"the Annapurna Flour Mill is done/finished today", [], earlier)

@@ -37,7 +37,7 @@
 {"id": "r49", "problems": []}
 {"id": "r51", "problems": []}
 {"id": "r52", "problems": []}
-{"id": "r53", "problems": []}
+{"id": "r53", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r54", "problems": []}
 {"id": "r56", "problems": []}
 {"id": "r57", "problems": []}
@@ -54,7 +54,7 @@
 {"id": "r76", "problems": []}
 {"id": "r77", "problems": []}
 {"id": "r78", "problems": ["part of the day does not fit the time"]}
-{"id": "r79", "problems": []}
+{"id": "r79", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r80", "problems": []}
 {"id": "r83", "problems": []}
 {"id": "r85", "problems": []}
@@ -86,7 +86,7 @@
 {"id": "r124", "problems": []}
 {"id": "r125", "problems": []}
 {"id": "r127", "problems": []}
-{"id": "r128", "problems": []}
+{"id": "r128", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r130", "problems": []}
 {"id": "r131", "problems": []}
 {"id": "r132", "problems": []}
@@ -102,7 +102,7 @@
 {"id": "r146", "problems": []}
 {"id": "r147", "problems": []}
 {"id": "r148", "problems": []}
-{"id": "r149", "problems": []}
+{"id": "r149", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r150", "problems": []}
 {"id": "r152", "problems": ["part of the day does not fit the time"]}
 {"id": "r153", "problems": []}
@@ -152,14 +152,14 @@
 {"id": "r209", "problems": []}
 {"id": "r211", "problems": []}
 {"id": "r212", "problems": []}
-{"id": "r213", "problems": []}
+{"id": "r213", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r214", "problems": []}
 {"id": "r217", "problems": []}
 {"id": "r218", "problems": []}
 {"id": "r219", "problems": []}
 {"id": "r221", "problems": []}
 {"id": "r222", "problems": []}
-{"id": "r223", "problems": []}
+{"id": "r223", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r224", "problems": ["part of the day does not fit the time"]}
 {"id": "r225", "problems": []}
 {"id": "r226", "problems": []}
@@ -192,7 +192,7 @@
 {"id": "r266", "problems": []}
 {"id": "r267", "problems": []}
 {"id": "r268", "problems": []}
-{"id": "r269", "problems": []}
+{"id": "r269", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r270", "problems": []}
 {"id": "r271", "problems": []}
 {"id": "r272", "problems": []}
@@ -274,7 +274,7 @@
 {"id": "r378", "problems": []}
 {"id": "r379", "problems": []}
 {"id": "r382", "problems": []}
-{"id": "r383", "problems": []}
+{"id": "r383", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r386", "problems": []}
 {"id": "r387", "problems": []}
 {"id": "r388", "problems": []}
@@ -294,7 +294,7 @@
 {"id": "r413", "problems": []}
 {"id": "r414", "problems": []}
 {"id": "r415", "problems": []}
-{"id": "r417", "problems": []}
+{"id": "r417", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r418", "problems": []}
 {"id": "r419", "problems": []}
 {"id": "r422", "problems": []}
@@ -368,7 +368,7 @@
 {"id": "r527", "problems": []}
 {"id": "r528", "problems": []}
 {"id": "r529", "problems": []}
-{"id": "r530", "problems": []}
+{"id": "r530", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r531", "problems": []}
 {"id": "r532", "problems": []}
 {"id": "r534", "problems": []}
@@ -382,7 +382,7 @@
 {"id": "r543", "problems": []}
 {"id": "r545", "problems": ["part of the day does not fit the time"]}
 {"id": "r546", "problems": []}
-{"id": "r547", "problems": []}
+{"id": "r547", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r548", "problems": []}
 {"id": "r549", "problems": []}
 {"id": "r550", "problems": []}
@@ -424,8 +424,8 @@
 {"id": "r597", "problems": []}
 {"id": "r598", "problems": []}
 {"id": "r599", "problems": []}
-{"id": "r601", "problems": []}
-{"id": "r604", "problems": []}
+{"id": "r601", "problems": ["reads as a payment ('payment') for a cancelled change"]}
+{"id": "r604", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r605", "problems": []}
 {"id": "r606", "problems": []}
 {"id": "r607", "problems": []}
@@ -602,7 +602,7 @@
 {"id": "r849", "problems": []}
 {"id": "r850", "problems": []}
 {"id": "r852", "problems": []}
-{"id": "r854", "problems": []}
+{"id": "r854", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r855", "problems": []}
 {"id": "r856", "problems": []}
 {"id": "r858", "problems": []}
@@ -744,12 +744,12 @@
 {"id": "r1054", "problems": []}
 {"id": "r1056", "problems": []}
 {"id": "r1059", "problems": []}
-{"id": "r1062", "problems": []}
+{"id": "r1062", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r1064", "problems": []}
 {"id": "r1065", "problems": []}
 {"id": "r1066", "problems": []}
 {"id": "r1068", "problems": []}
-{"id": "r1070", "problems": []}
+{"id": "r1070", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r1071", "problems": []}
 {"id": "r1072", "problems": ["part of the day does not fit the time"]}
 {"id": "r1073", "problems": []}
@@ -844,7 +844,7 @@
 {"id": "r1201", "problems": []}
 {"id": "r1202", "problems": []}
 {"id": "r1204", "problems": []}
-{"id": "r1206", "problems": []}
+{"id": "r1206", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r1207", "problems": []}
 {"id": "r1211", "problems": ["part of the day does not fit the time"]}
 {"id": "r1212", "problems": []}
@@ -880,7 +880,7 @@
 {"id": "r1254", "problems": []}
 {"id": "r1255", "problems": []}
 {"id": "r1256", "problems": []}
-{"id": "r1257", "problems": []}
+{"id": "r1257", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1258", "problems": []}
 {"id": "r1259", "problems": []}
 {"id": "r1260", "problems": []}
@@ -944,8 +944,8 @@
 {"id": "r1345", "problems": []}
 {"id": "r1346", "problems": []}
 {"id": "r1348", "problems": []}
-{"id": "r1350", "problems": []}
-{"id": "r1351", "problems": []}
+{"id": "r1350", "problems": ["reads as a payment ('paid') for a done change"]}
+{"id": "r1351", "problems": ["reads as a payment ('paying') for a done change"]}
 {"id": "r1352", "problems": []}
 {"id": "r1353", "problems": []}
 {"id": "r1354", "problems": ["does not say what it is about (relatives' visit)"]}
@@ -956,8 +956,8 @@
 {"id": "r1361", "problems": []}
 {"id": "r1363", "problems": []}
 {"id": "r1364", "problems": []}
-{"id": "r1365", "problems": []}
-{"id": "r1366", "problems": []}
+{"id": "r1365", "problems": ["fasting for a visit that is not medical"]}
+{"id": "r1366", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1371", "problems": []}
 {"id": "r1372", "problems": []}
 {"id": "r1373", "problems": []}
@@ -968,7 +968,7 @@
 {"id": "r1383", "problems": []}
 {"id": "r1387", "problems": []}
 {"id": "r1388", "problems": []}
-{"id": "r1391", "problems": []}
+{"id": "r1391", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1392", "problems": []}
 {"id": "r1393", "problems": []}
 {"id": "r1394", "problems": []}
@@ -1047,10 +1047,10 @@
 {"id": "r1499", "problems": []}
 {"id": "r1501", "problems": []}
 {"id": "r1502", "problems": []}
-{"id": "r1504", "problems": []}
-{"id": "r1505", "problems": []}
+{"id": "r1504", "problems": ["reads as a payment ('payment') for a cancelled change"]}
+{"id": "r1505", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r1507", "problems": []}
-{"id": "r1508", "problems": []}
+{"id": "r1508", "problems": ["says the money already came ('Got')"]}
 {"id": "r1509", "problems": []}
 {"id": "r1510", "problems": []}
 {"id": "r1511", "problems": []}
@@ -1105,7 +1105,7 @@
 {"id": "r1580", "problems": []}
 {"id": "r1581", "problems": []}
 {"id": "r1582", "problems": []}
-{"id": "r1584", "problems": []}
+{"id": "r1584", "problems": ["reads as a payment ('paying') for a done change"]}
 {"id": "r1585", "problems": []}
 {"id": "r1586", "problems": []}
 {"id": "r1587", "problems": []}
@@ -1172,11 +1172,11 @@
 {"id": "r1673", "problems": []}
 {"id": "r1674", "problems": []}
 {"id": "r1675", "problems": []}
-{"id": "r1676", "problems": []}
+{"id": "r1676", "problems": ["says the money already came ('Got')"]}
 {"id": "r1677", "problems": []}
 {"id": "r1678", "problems": []}
 {"id": "r1679", "problems": []}
-{"id": "r1683", "problems": []}
+{"id": "r1683", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r1686", "problems": []}
 {"id": "r1687", "problems": []}
 {"id": "r1689", "problems": ["part of the day does not fit the time"]}
@@ -1239,9 +1239,9 @@
 {"id": "r1761", "problems": []}
 {"id": "r1762", "problems": []}
 {"id": "r1764", "problems": []}
-{"id": "r1765", "problems": []}
+{"id": "r1765", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1766", "problems": []}
-{"id": "r1767", "problems": []}
+{"id": "r1767", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r1768", "problems": ["part of the day does not fit the time"]}
 {"id": "r1769", "problems": []}
 {"id": "r1771", "problems": []}
@@ -1262,9 +1262,9 @@
 {"id": "r1793", "problems": []}
 {"id": "r1794", "problems": []}
 {"id": "r1795", "problems": []}
-{"id": "r1796", "problems": []}
+{"id": "r1796", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r1798", "problems": []}
-{"id": "r1799", "problems": []}
+{"id": "r1799", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r1803", "problems": ["part of the day does not fit the time"]}
 {"id": "r1804", "problems": []}
 {"id": "r1809", "problems": []}
@@ -1301,7 +1301,7 @@
 {"id": "r1852", "problems": []}
 {"id": "r1853", "problems": []}
 {"id": "r1856", "problems": []}
-{"id": "r1857", "problems": []}
+{"id": "r1857", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1858", "problems": []}
 {"id": "r1859", "problems": []}
 {"id": "r1862", "problems": []}
@@ -1309,7 +1309,7 @@
 {"id": "r1865", "problems": []}
 {"id": "r1866", "problems": []}
 {"id": "r1868", "problems": []}
-{"id": "r1869", "problems": []}
+{"id": "r1869", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r1870", "problems": []}
 {"id": "r1873", "problems": []}
 {"id": "r1874", "problems": []}
@@ -1338,7 +1338,7 @@
 {"id": "r1900", "problems": []}
 {"id": "r1903", "problems": []}
 {"id": "r1904", "problems": []}
-{"id": "r1905", "problems": []}
+{"id": "r1905", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1907", "problems": []}
 {"id": "r1909", "problems": []}
 {"id": "r1910", "problems": []}
@@ -1376,7 +1376,7 @@
 {"id": "r1952", "problems": []}
 {"id": "r1953", "problems": []}
 {"id": "r1955", "problems": []}
-{"id": "r1958", "problems": []}
+{"id": "r1958", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r1959", "problems": []}
 {"id": "r1960", "problems": []}
 {"id": "r1961", "problems": []}
@@ -1393,7 +1393,7 @@
 {"id": "r1977", "problems": []}
 {"id": "r1978", "problems": []}
 {"id": "r1979", "problems": []}
-{"id": "r1980", "problems": []}
+{"id": "r1980", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r1981", "problems": []}
 {"id": "r1982", "problems": []}
 {"id": "r1984", "problems": []}
@@ -1414,7 +1414,7 @@
 {"id": "r2007", "problems": []}
 {"id": "r2008", "problems": []}
 {"id": "r2009", "problems": []}
-{"id": "r2010", "problems": []}
+{"id": "r2010", "problems": ["reads as a payment ('pay') for a cancelled change"]}
 {"id": "r2012", "problems": ["part of the day does not fit the time"]}
 {"id": "r2013", "problems": []}
 {"id": "r2014", "problems": []}
@@ -1437,10 +1437,10 @@
 {"id": "r2041", "problems": []}
 {"id": "r2042", "problems": []}
 {"id": "r2043", "problems": []}
-{"id": "r2044", "problems": []}
-{"id": "r2046", "problems": []}
+{"id": "r2044", "problems": ["reads as a payment ('payment') for a cancelled change"]}
+{"id": "r2046", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r2049", "problems": []}
-{"id": "r2051", "problems": []}
+{"id": "r2051", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r2052", "problems": []}
 {"id": "r2053", "problems": []}
 {"id": "r2054", "problems": []}
@@ -1476,7 +1476,7 @@
 {"id": "r2093", "problems": []}
 {"id": "r2095", "problems": []}
 {"id": "r2096", "problems": []}
-{"id": "r2097", "problems": []}
+{"id": "r2097", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r2098", "problems": ["part of the day does not fit the time"]}
 {"id": "r2099", "problems": []}
 {"id": "r2100", "problems": []}
@@ -1523,7 +1523,7 @@
 {"id": "r2147", "problems": []}
 {"id": "r2148", "problems": []}
 {"id": "r2150", "problems": []}
-{"id": "r2151", "problems": []}
+{"id": "r2151", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r2153", "problems": []}
 {"id": "r2155", "problems": []}
 {"id": "r2157", "problems": []}
@@ -1567,7 +1567,7 @@
 {"id": "r2212", "problems": []}
 {"id": "r2213", "problems": []}
 {"id": "r2214", "problems": []}
-{"id": "r2215", "problems": []}
+{"id": "r2215", "problems": ["says the money already came ('Got')"]}
 {"id": "r2216", "problems": []}
 {"id": "r2217", "problems": []}
 {"id": "r2218", "problems": []}
@@ -1593,7 +1593,7 @@
 {"id": "r2249", "problems": []}
 {"id": "r2252", "problems": []}
 {"id": "r2255", "problems": []}
-{"id": "r2256", "problems": []}
+{"id": "r2256", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r2260", "problems": []}
 {"id": "r2261", "problems": []}
 {"id": "r2263", "problems": []}
@@ -1664,7 +1664,7 @@
 {"id": "r2351", "problems": []}
 {"id": "r2352", "problems": []}
 {"id": "r2353", "problems": []}
-{"id": "r2354", "problems": []}
+{"id": "r2354", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r2355", "problems": []}
 {"id": "r2357", "problems": []}
 {"id": "r2358", "problems": []}
@@ -1672,7 +1672,7 @@
 {"id": "r2360", "problems": []}
 {"id": "r2361", "problems": []}
 {"id": "r2362", "problems": []}
-{"id": "r2363", "problems": []}
+{"id": "r2363", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r2364", "problems": []}
 {"id": "r2367", "problems": []}
 {"id": "r2368", "problems": []}
@@ -1680,7 +1680,7 @@
 {"id": "r2370", "problems": []}
 {"id": "r2371", "problems": []}
 {"id": "r2373", "problems": []}
-{"id": "r2374", "problems": []}
+{"id": "r2374", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r2377", "problems": []}
 {"id": "r2378", "problems": []}
 {"id": "r2379", "problems": ["does not say what it is about (relatives' visit)"]}
@@ -1760,7 +1760,7 @@
 {"id": "r2476", "problems": []}
 {"id": "r2477", "problems": ["part of the day does not fit the time"]}
 {"id": "r2478", "problems": []}
-{"id": "r2479", "problems": []}
+{"id": "r2479", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r2480", "problems": []}
 {"id": "r2481", "problems": []}
 {"id": "r2482", "problems": []}
@@ -1869,7 +1869,7 @@
 {"id": "r2631", "problems": []}
 {"id": "r2632", "problems": []}
 {"id": "r2633", "problems": []}
-{"id": "r2634", "problems": []}
+{"id": "r2634", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r2635", "problems": []}
 {"id": "r2636", "problems": []}
 {"id": "r2639", "problems": []}
@@ -1961,7 +1961,7 @@
 {"id": "r2755", "problems": []}
 {"id": "r2756", "problems": ["part of the day does not fit the time"]}
 {"id": "r2759", "problems": []}
-{"id": "r2760", "problems": []}
+{"id": "r2760", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r2761", "problems": []}
 {"id": "r2762", "problems": []}
 {"id": "r2763", "problems": []}
@@ -2078,7 +2078,7 @@
 {"id": "r2920", "problems": []}
 {"id": "r2921", "problems": []}
 {"id": "r2922", "problems": []}
-{"id": "r2923", "problems": []}
+{"id": "r2923", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r2925", "problems": []}
 {"id": "r2927", "problems": []}
 {"id": "r2928", "problems": []}
@@ -2086,14 +2086,14 @@
 {"id": "r2931", "problems": []}
 {"id": "r2932", "problems": []}
 {"id": "r2934", "problems": []}
-{"id": "r2935", "problems": []}
+{"id": "r2935", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r2936", "problems": []}
 {"id": "r2939", "problems": []}
 {"id": "r2940", "problems": []}
 {"id": "r2942", "problems": []}
 {"id": "r2944", "problems": []}
 {"id": "r2947", "problems": []}
-{"id": "r2948", "problems": []}
+{"id": "r2948", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r2950", "problems": ["part of the day does not fit the time"]}
 {"id": "r2952", "problems": []}
 {"id": "r2953", "problems": []}
@@ -2151,7 +2151,7 @@
 {"id": "r3024", "problems": []}
 {"id": "r3025", "problems": []}
 {"id": "r3026", "problems": []}
-{"id": "r3027", "problems": []}
+{"id": "r3027", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r3029", "problems": []}
 {"id": "r3030", "problems": []}
 {"id": "r3031", "problems": []}
@@ -2258,7 +2258,7 @@
 {"id": "r3171", "problems": []}
 {"id": "r3172", "problems": []}
 {"id": "r3173", "problems": []}
-{"id": "r3174", "problems": []}
+{"id": "r3174", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r3176", "problems": []}
 {"id": "r3178", "problems": []}
 {"id": "r3179", "problems": []}
@@ -2290,7 +2290,7 @@
 {"id": "r3214", "problems": []}
 {"id": "r3215", "problems": []}
 {"id": "r3216", "problems": []}
-{"id": "r3217", "problems": []}
+{"id": "r3217", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r3218", "problems": []}
 {"id": "r3219", "problems": []}
 {"id": "r3220", "problems": []}
@@ -2308,7 +2308,7 @@
 {"id": "r3237", "problems": []}
 {"id": "r3238", "problems": []}
 {"id": "r3239", "problems": []}
-{"id": "r3240", "problems": []}
+{"id": "r3240", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r3241", "problems": []}
 {"id": "r3242", "problems": []}
 {"id": "r3243", "problems": []}
@@ -2343,7 +2343,7 @@
 {"id": "r3280", "problems": []}
 {"id": "r3282", "problems": []}
 {"id": "r3284", "problems": []}
-{"id": "r3285", "problems": []}
+{"id": "r3285", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r3286", "problems": ["part of the day does not fit the time"]}
 {"id": "r3287", "problems": []}
 {"id": "r3288", "problems": []}
@@ -2373,7 +2373,7 @@
 {"id": "r3322", "problems": []}
 {"id": "r3323", "problems": []}
 {"id": "r3325", "problems": []}
-{"id": "r3326", "problems": []}
+{"id": "r3326", "problems": ["says the money already came ('Got')"]}
 {"id": "r3327", "problems": []}
 {"id": "r3328", "problems": []}
 {"id": "r3330", "problems": []}
@@ -2412,7 +2412,7 @@
 {"id": "r3377", "problems": []}
 {"id": "r3378", "problems": []}
 {"id": "r3379", "problems": []}
-{"id": "r3380", "problems": []}
+{"id": "r3380", "problems": ["says the money already came ('Got')"]}
 {"id": "r3381", "problems": []}
 {"id": "r3382", "problems": []}
 {"id": "r3384", "problems": []}
@@ -2431,7 +2431,7 @@
 {"id": "r3401", "problems": []}
 {"id": "r3403", "problems": []}
 {"id": "r3405", "problems": []}
-{"id": "r3406", "problems": []}
+{"id": "r3406", "problems": ["reads as a payment ('payment') for a done change"]}
 {"id": "r3407", "problems": []}
 {"id": "r3408", "problems": []}
 {"id": "r3410", "problems": []}
@@ -2539,7 +2539,7 @@
 {"id": "r3548", "problems": []}
 {"id": "r3549", "problems": []}
 {"id": "r3551", "problems": []}
-{"id": "r3552", "problems": []}
+{"id": "r3552", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r3553", "problems": []}
 {"id": "r3554", "problems": []}
 {"id": "r3558", "problems": []}
@@ -2598,7 +2598,7 @@
 {"id": "r3624", "problems": []}
 {"id": "r3625", "problems": ["part of the day does not fit the time"]}
 {"id": "r3626", "problems": []}
-{"id": "r3627", "problems": []}
+{"id": "r3627", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r3629", "problems": []}
 {"id": "r3630", "problems": []}
 {"id": "r3634", "problems": []}
@@ -2648,7 +2648,7 @@
 {"id": "r3695", "problems": []}
 {"id": "r3696", "problems": []}
 {"id": "r3698", "problems": []}
-{"id": "r3701", "problems": []}
+{"id": "r3701", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r3703", "problems": []}
 {"id": "r3704", "problems": []}
 {"id": "r3705", "problems": []}
@@ -2693,7 +2693,7 @@
 {"id": "r3757", "problems": []}
 {"id": "r3758", "problems": []}
 {"id": "r3759", "problems": []}
-{"id": "r3760", "problems": []}
+{"id": "r3760", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r3761", "problems": []}
 {"id": "r3762", "problems": []}
 {"id": "r3764", "problems": []}
@@ -2810,7 +2810,7 @@
 {"id": "r3916", "problems": []}
 {"id": "r3917", "problems": []}
 {"id": "r3918", "problems": []}
-{"id": "r3919", "problems": []}
+{"id": "r3919", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r3920", "problems": []}
 {"id": "r3921", "problems": []}
 {"id": "r3922", "problems": []}
@@ -2864,7 +2864,7 @@
 {"id": "r3994", "problems": []}
 {"id": "r3995", "problems": []}
 {"id": "r3997", "problems": []}
-{"id": "r3999", "problems": []}
+{"id": "r3999", "problems": ["reads as a payment ('payment') for a cancelled change"]}
 {"id": "r4000", "problems": []}
 {"id": "r4001", "problems": []}
 {"id": "r4002", "problems": []}
@@ -2889,7 +2889,7 @@
 {"id": "r4023", "problems": []}
 {"id": "r4024", "problems": []}
 {"id": "r4025", "problems": []}
-{"id": "r4027", "problems": []}
+{"id": "r4027", "problems": ["fasting for a visit that is not medical"]}
 {"id": "r4028", "problems": []}
 {"id": "r4029", "problems": []}
 {"id": "r4032", "problems": []}
@@ -2925,7 +2925,7 @@
 {"id": "r4073", "problems": []}
 {"id": "r4074", "problems": []}
 {"id": "r4075", "problems": []}
-{"id": "r4076", "problems": []}
+{"id": "r4076", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r4077", "problems": []}
 {"id": "r4080", "problems": []}
 {"id": "r4081", "problems": []}
@@ -2954,8 +2954,8 @@
 {"id": "r4122", "problems": []}
 {"id": "r4124", "problems": []}
 {"id": "r4125", "problems": []}
-{"id": "r4126", "problems": []}
-{"id": "r4127", "problems": []}
+{"id": "r4126", "problems": ["fasting for a visit that is not medical"]}
+{"id": "r4127", "problems": ["reads as a payment ('paid') for a done change"]}
 {"id": "r4128", "problems": []}
 {"id": "r4129", "problems": []}
 {"id": "r4130", "problems": []}
@@ -3175,7 +3175,6 @@
 {"id": "trep57", "problems": []}
 {"id": "trep58", "problems": []}
 {"id": "trep59", "problems": []}
-{"id": "trep60", "problems": []}
 {"id": "trep61", "problems": []}
 {"id": "trep62", "problems": []}
 {"id": "trep63", "problems": []}
@@ -3315,6 +3314,7 @@
 {"id": "trep197", "problems": []}
 {"id": "trep198", "problems": []}
 {"id": "trep199", "problems": []}
+{"id": "trep200", "problems": []}
 {"id": "tinc0", "problems": []}
 {"id": "tinc1", "problems": []}
 {"id": "tinc2", "problems": []}

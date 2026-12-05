@@ -107,7 +107,9 @@ def when_text(item: Dict[str, Any]) -> List[str]:
     if item.get("weekdays"):
         parts.append("every " + " and ".join(item["weekdays"]))
     if item.get("time"):
-        parts.append("at " + say_time(item["time"]) + (f" until {say_time(item['end_time'])}" if item.get("end_time") else ""))
+        # S7 (5 Dec): every time is shown ("at 7:45 am and 1:45 pm"); only the first was, so answers left out the rest
+        times = [say_time(t) for t in [item["time"], *item.get("other_times", [])]]
+        parts.append("at " + " and ".join(times) + (f" until {say_time(item['end_time'])}" if item.get("end_time") else ""))
     if item.get("dose_times"):
         parts.append(", ".join(item["dose_times"]))
     return parts

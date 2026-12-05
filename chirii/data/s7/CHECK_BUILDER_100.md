@@ -1,154 +1,124 @@
-# S7 data: the builder's stratified 100-example check (5 Dec)
+# S7 data: the builder's stratified 100-example check, round 2 (5 Dec)
 
-Stratified: at least 2 examples from every group (33 groups), the rest in proportion. An **error** is an example that would teach the model something wrong: a target that does not match the sentence, or an answer that is wrong, incomplete for what was asked, or garbled. Odd but correct wording is noted, not counted.
+Drawn after the rework (stricter verifier, fluency check, template questions, stricter answer checks), from data that still had answers, with none of round 1's 120 examples. At least 2 from every group. An **error** is an example that would teach something wrong: a target that does not match the sentence, a wrong, incomplete or ungrounded answer, or garbled text. Odd but correct wording is noted, not counted.
 
-**Overall: 5 errors in 100 (5.0%), at the 5% limit (the plan's rule: above 5%, generation is fixed first).**
+**Overall: 6 errors in 100 (6%), above the 5% limit.** Answers: 3 of 14 (21%). Reader: 3 of 86 (3.5%), all three in the 7B's Hinglish sentences (3 of the 6 7B Hinglish sentences in the sample); the other reader sentences have none.
 
-| Part | Checked | Errors | Rate |
-| :--- | ---: | ---: | ---: |
-| answers | 18 | 5 | 28% |
-| reader (7B) | 77 | 0 | 0% |
-| template sentences | 5 | 0 | 0% |
+| Family | Checked | Errors | Rate | Under 5%? |
+| :--- | ---: | ---: | ---: | :--- |
+| answer: how much | 4 | 2 | 50% | **no** |
+| answer: what time | 7 | 1 | 14% | **no** |
+| answer: when | 3 | 0 | 0% | yes |
+| change | 31 | 1 | 3% | yes |
+| dated or note | 10 | 0 | 0% | yes |
+| event | 12 | 0 | 0% | yes |
+| money | 12 | 1 | 8% | **no** |
+| repeat | 16 | 1 | 6% | **no** |
+| template | 5 | 0 | 0% | yes |
 
-Per group:
-
-| Group | Checked | Errors |
-| :--- | ---: | ---: |
-| answer: how much | 6 | 1 |
-| answer: what time | 7 | 3 |
-| answer: when | 5 | 1 |
-| appointment | 2 | 0 |
-| dated_exam | 2 | 0 |
-| dated_important_date | 2 | 0 |
-| dated_shift | 2 | 0 |
-| dated_travel | 2 | 0 |
-| deadline | 4 | 0 |
-| earlier sentence of a change | 13 | 0 |
-| income | 2 | 0 |
-| keep_ready | 2 | 0 |
-| note | 2 | 0 |
-| owe_by_me | 2 | 0 |
-| plain_appointment | 2 | 0 |
-| plain_bill | 2 | 0 |
-| range | 3 | 0 |
-| receivable | 3 | 0 |
-| repeat_daily | 6 | 0 |
-| repeat_monthly | 2 | 0 |
-| repeat_weekday_range | 3 | 0 |
-| repeat_weekdays | 3 | 0 |
-| someone_comes | 2 | 0 |
-| template: income | 2 | 0 |
-| template: repeat_monthly | 3 | 0 |
-| update_cancelled | 2 | 0 |
-| update_changed_amount | 2 | 0 |
-| update_done | 2 | 0 |
-| update_instead | 2 | 0 |
-| update_moved_date | 2 | 0 |
-| update_moved_time | 2 | 0 |
-| update_paid | 2 | 0 |
-| update_part_paid | 2 | 0 |
+**Applied (owner's rule, 5 Dec):** the answers still fail, so they are left out this round; the training data is reader + replay only (`finish --no-answers`). The reader examples checked here are unchanged by that.
 
 Every example:
 
 | # | Id | Group | Example | Verdict |
 | ---: | :--- | :--- | :--- | :--- |
-| 0 | a4129 | answer: how much | Q: Kitna money mujhe 26 Jul se kitni baad refund milega? → A: Refund of ₹6,300 will be received on Wednesday 26 July 2028. | ok answer; garbled question |
-| 1 | a4438 | answer: how much | Q: Kitna rupay mobile recharge ki tarah seekh chuka hoon main? → A: You have said a mobile recharge of ₹2,950 is due. | ok answer; garbled question |
-| 2 | a4369 | answer: how much | Q: Kitna money Sanjay Pillai owe me? → A: Sanjay Pillai owes you ₹5,400. | ok |
-| 3 | a1159 | answer: how much | Q: kitna money due Jul 15 le aaya hai shree dairy ke? → A: The Shree Dairy bill of ₹47,000 is due on Friday 13 July 2029, not Jul 15 as you mentioned. | ok; the answer corrects a wrong date in the question |
-| 4 | a3619 | answer: how much | Q: kitna cash ready karana hoga us din? → A: Rs 2,300 cash is ready to be paid on Wednesday 16 September 2026. | ok (says the cash 'is ready' rather than 'keep it ready') |
-| 5 | a4717 | answer: how much | Q: Kitna money pe 1 kaal tak milne chahiye Rs 68,000 se? → A: Rs 68,000 milne chahiye 1 kaal tak. | ERROR: answer is garbled ('milne chahiye 1 kaal tak') instead of 'on the 1st of every month' |
-| 6 | a1132 | answer: what time | Q: Kitne baje Vitamin D3 ka daily dose dete hain? → A: Vitamin D3 ka daily dose 2:15 pm pe dete hain. | ERROR: leaves out the second time (8 pm); the app's 'Current details' line shows only the first time |
-| 7 | a3534 | answer: what time | Q: Kitne baje dog ko feed karna hai? → A: Dog ko feed karna hai 1:45 pm par. | ok |
-| 8 | a264 | answer: what time | Q: Kitne baje Thyronorm 50 lete hain? → A: Thyronorm 50 lete hain aankhon se 7:45 am aur 1:45 pm. | ERROR: nonsense words in the answer ('aankhon se') |
-| 9 | a2361 | answer: what time | Q: kitne baje dog ko feed karna hai? → A: Dog ko feed karna hai 11:45 am par. | ok |
-| 10 | a3557 | answer: what time | Q: Kitne baje main evening classes attend karta hoon? → A: At 6:00 am. | ok (the source sentence is odd: evening classes at 6 am) |
-| 11 | a2254 | answer: what time | Q: Kitne baje morning walk? → A: At 1:30 pm. | ERROR: leaves out the second time (1:45 pm), same cause as 6 |
-| 12 | a3321 | answer: what time | Q: Kitne baje certificate attested karne hain? → A: Baje certificate attested karne hain: 6:00 am. | ok (awkward wording) |
-| 13 | a1829 | answer: when | Q: Passport December 11 tak kis din renew karna hai? → A: Passport renew karna hai Tuesday 11 December 2029. | ok |
-| 14 | a530 | answer: when | Q: My exams kab se kab tak hain? → A: From Wednesday 3 January 2029 to Saturday 6 January 2029. | ok |
-| 15 | a1560 | answer: when | Q: I December 27 tak apply karna hai, lekin kab apply karna hai? → A: You must apply by December 27, 2029, at 8:45 am. | ERROR: adds 8:45 am, the time of a different fact (cricket practice) |
-| 16 | a676 | answer: when | Q: Electrician visit kab, kis din, kab tak ki tarah ke baat ki thi? → A: Electrician visit on Friday 21 September 2029 at 7:30 pm. | ok answer; garbled question |
-| 17 | a2817 | answer: when | Q: kis din AC repair man aayega? → A: AC repair man aayega 23rd Nov at 7 pm. | ok |
-| 18 | r606 | appointment | Physiotherapy session on 19 June at 7:15 am, parents must attend. → `{"kind": "appointment", "date": "2026-06-19", "time": "07:15"}` (said 2026-06-03) | ok (unusual: parents at a physiotherapy session) |
-| 19 | r3435 | appointment | I have a dentist appointment on 21st Feb at 3 pm. → `{"kind": "appointment", "date": "2027-02-21", "time": "15:00"}` (said 2027-01-26) | ok |
-| 20 | r1967 | dated_exam | Semester exam on December 25. → `{"kind": "exam", "date": "2028-12-25"}` (said 2028-09-03) | ok |
-| 21 | r3327 | dated_exam | My semester exam is on 3 July. → `{"kind": "exam", "date": "2028-07-03"}` (said 2028-06-28) | ok |
-| 22 | r1580 | dated_important_date | Lalitha's wedding anniversary on 28 December. → `{"kind": "important_date", "date": "2029-12-28"}` (said 2029-12-08) | ok |
-| 23 | r1340 | dated_important_date | Rahul's wedding anniversary on 23rd May. → `{"kind": "important_date", "date": "2028-05-23"}` (said 2028-03-04) | ok |
-| 24 | r231 | dated_shift | Night shift on 7th Mar. → `{"kind": "shift", "date": "2030-03-07"}` (said 2029-12-20) | ok |
-| 25 | r2999 | dated_shift | I have night shift on 11 Jul. → `{"kind": "shift", "date": "2026-07-11"}` (said 2026-04-12) | ok |
-| 26 | r3276 | dated_travel | I have a train to Chennai on Apr 26. → `{"kind": "travel", "date": "2029-04-26"}` (said 2029-01-18) | ok |
-| 27 | r3043 | dated_travel | Flight to Delhi on 28th August. → `{"kind": "travel", "date": "2029-08-28"}` (said 2029-05-14) | ok |
-| 28 | r3570 | deadline | Must send the documents to the bank before 22nd Oct. → `{"kind": "task", "date": "2029-10-22"}` (said 2029-09-26) | ok |
-| 29 | r3785 | deadline | The last date to file the GST return is 30th Jan. → `{"kind": "task", "date": "2028-01-30"}` (said 2028-01-02) | ok |
-| 30 | r2819 | deadline | Must file the GST return by 15 November at 9 am. → `{"kind": "task", "date": "2026-11-15", "time": "09:00"}` (said 2026-11-12) | ok |
-| 31 | r3527 | deadline | Must book train tickets before 13th Sep. → `{"kind": "task", "date": "2027-09-13"}` (said 2027-08-19) | ok |
-| 32 | r1033e | earlier sentence of a change | I have a team call on 30th March at 11 am. → `{"kind": "appointment", "date": "2026-03-30", "time": "11:00"}` (said 2026-03-22) | ok |
-| 33 | r4172e | earlier sentence of a change | DTH recharge of ₹3400 due 9th Aug. → `{"kind": "bill", "date": "2026-08-09", "amount": 3400}` (said 2026-07-25) | ok (amount high for a DTH recharge) |
-| 34 | r148e | earlier sentence of a change | Exam fee 1.5k due 16 Jun. → `{"kind": "bill", "date": "2027-06-16", "amount": 1500}` (said 2027-05-24) | ok |
-| 35 | r3914e | earlier sentence of a change | Interview on 28 Dec at 10:45 am. → `{"kind": "appointment", "date": "2029-12-28", "time": "10:45"}` (said 2029-12-05) | ok |
-| 36 | r1081e | earlier sentence of a change | ₹750 for society maintenance due December 26. → `{"kind": "bill", "date": "2029-12-26", "amount": 750}` (said 2029-12-06) | ok |
-| 37 | r2774e | earlier sentence of a change | Plumber visit Oct 5 at 8:15 pm. → `{"kind": "appointment", "date": "2026-10-05", "time": "20:15"}` (said 2026-09-16) | ok |
-| 38 | r612e | earlier sentence of a change | Property tax 22400 rs due September 10. → `{"kind": "bill", "date": "2029-09-10", "amount": 22400}` (said 2029-08-16) | ok |
-| 39 | r1705e | earlier sentence of a change | My health insurance premium of Rs 42,100 is due on 13th February. → `{"kind": "bill", "date": "2027-02-13", "amount": 42100}` (said 2027-01-15) | ok |
-| 40 | r417e | earlier sentence of a change | Rs 800 for newspaper due August 13. → `{"kind": "bill", "date": "2029-08-13", "amount": 800}` (said 2029-07-05) | ok |
-| 41 | r2406e | earlier sentence of a change | I need to go for an eye check-up on 19 February at 8:30 am. → `{"kind": "appointment", "date": "2026-02-19", "time": "08:30"}` (said 2026-01-23) | ok |
-| 42 | r595e | earlier sentence of a change | I have a doctor's visit on June 6 at 2.30 pm. → `{"kind": "appointment", "date": "2029-06-06", "time": "14:30"}` (said 2029-06-03) | ok |
-| 43 | r4164e | earlier sentence of a change | Credit card bill of Rs. 2900 due April 4. → `{"kind": "bill", "date": "2028-04-04", "amount": 2900}` (said 2028-03-15) | ok |
-| 44 | r2321e | earlier sentence of a change | Society meeting on May 10 at 12:30 pm. → `{"kind": "appointment", "date": "2029-05-10", "time": "12:30"}` (said 2029-04-18) | ok |
-| 45 | r4663 | income | Rs. 22900 comes on the 1st of every month. → `{"kind": "income", "amount": 22900, "day_of_month": 1}` (said 2027-03-02) | ok |
-| 46 | r4934 | income | Rent from tenant ₹16,800 due on the 5th of every month. → `{"kind": "income", "amount": 16800, "day_of_month": 5}` (said 2027-05-23) | ok |
-| 47 | r4045 | keep_ready | I need to keep 1.6k cash ready to pay tailor's charges at pickup on 16th Oct. → `{"kind": "bill", "date": "2027-10-16", "amount": 1600}` (said 2027-10-05) | ok |
-| 48 | r3818 | keep_ready | Keep 2400 rs cash ready to pay on Nov 12 for COD. → `{"kind": "bill", "date": "2029-11-12", "amount": 2400}` (said 2029-11-02) | ok |
-| 49 | r3069 | note | Car insurance papers in glovebox. → `{"kind": "note"}` (said 2029-06-08) | ok |
-| 50 | r1587 | note | Wi-Fi password on back of router. → `{"kind": "note"}` (said 2026-01-09) | ok |
-| 51 | r2093 | owe_by_me | I must pay Deepa Rs 2,650 by 4th October. → `{"kind": "bill", "date": "2029-10-04", "amount": 2650}` (said 2029-09-11) | ok |
-| 52 | r4456 | owe_by_me | Latha ko Rs. 2700 dena hai June 15 tak. → `{"kind": "bill", "date": "2026-06-15", "amount": 2700}` (said 2026-05-23) | ok |
-| 53 | r3270 | plain_appointment | Dentist appointment on 17th November at 6 am. → `{"kind": "appointment", "date": "2028-11-17", "time": "06:00"}` (said 2028-11-07) | ok (6 am dentist: unrealistic time) |
-| 54 | r3065 | plain_appointment | Dentist appointment on 30th Jan at 9:30 pm. → `{"kind": "appointment", "date": "2027-01-30", "time": "21:30"}` (said 2027-01-23) | ok (9:30 pm dentist: unrealistic time) |
-| 55 | r3775 | plain_bill | My bike insurance of ₹15400 is due on 11th Jul. → `{"kind": "bill", "date": "2028-07-11", "amount": 15400}` (said 2028-07-01) | ok |
-| 56 | r235 | plain_bill | The mess fee of ₹15600 is due on August 11. → `{"kind": "bill", "date": "2026-08-11", "amount": 15600}` (said 2026-07-28) | ok |
-| 57 | r2854 | range | I will be on an offsite from 27 July to 3 August. → `{"kind": "appointment", "date": "2026-07-27", "end_date": "2026-08-03"}` (said 2026-07-19) | ok |
-| 58 | r3677 | range | Sports meet from 17 to 20 March, gotta prepare. → `{"kind": "appointment", "date": "2027-03-17", "end_date": "2027-03-20"}` (said 2027-02-12) | ok |
-| 59 | r2678 | range | Exams from 3 to 9 May, can't miss them. → `{"kind": "exam", "date": "2028-05-03", "end_date": "2028-05-09"}` (said 2028-03-09) | ok |
-| 60 | r3875 | receivable | I will get a refund of 6.7k from the bank by 16 March. → `{"kind": "receivable", "date": "2028-03-16", "amount": 6700}` (said 2028-02-23) | ok |
-| 61 | r1138 | receivable | I will receive a refund of ₹6800 from Flipkart by 24th Dec. → `{"kind": "receivable", "date": "2029-12-24", "amount": 6800}` (said 2029-12-17) | ok |
-| 62 | r1014 | receivable | Nisha will return 17.8k to me on 12 January. → `{"kind": "receivable", "date": "2029-01-12", "amount": 17800}` (said 2029-01-08) | ok |
-| 63 | r548 | repeat_daily | Telmisartan 40, every day, at 1 pm and 9 pm. → `{"kind": "medicine", "time": "13:00", "extra_times": ["21:00"], "every_day": true}` (said 2029-06-16) | ok |
-| 64 | r3865 | repeat_daily | Feed the dog every morning at 11:30 am and 12:30 pm. → `{"kind": "routine", "time": "11:30", "extra_times": ["12:30"], "every_day": true}` (said 2028-04-22) | ok (says 'every morning' with a 12:30 pm time; target matches the values said) |
-| 65 | r779 | repeat_daily | Amlodipine 5 daily at 1:45 pm. → `{"kind": "medicine", "time": "13:45", "every_day": true}` (said 2026-04-27) | ok |
-| 66 | r3787 | repeat_daily | I will water the plants every day at 7:30 pm and 9 pm. → `{"kind": "routine", "time": "19:30", "extra_times": ["21:00"], "every_day": true}` (said 2027-03-07) | ok |
-| 67 | r3561 | repeat_daily | Telmisartan 40, every morning at 10:15 am. → `{"kind": "medicine", "time": "10:15", "every_day": true}` (said 2026-01-12) | ok |
-| 68 | r2198 | repeat_daily | Glimepiride 1 every morning at 6:15 am and 11:15 am. → `{"kind": "medicine", "time": "06:15", "extra_times": ["11:15"], "every_day": true}` (said 2028-07-21) | ok |
-| 69 | r5079 | repeat_monthly | Home loan EMI ₹2,300, on the 7th of every month. → `{"kind": "bill", "amount": 2300, "day_of_month": 7}` (said 2027-01-04) | ok (low amount for a home loan EMI) |
-| 70 | r4857 | repeat_monthly | I need to pay home loan EMI of Rs 24,700 on the 5th of every month. → `{"kind": "bill", "amount": 24700, "day_of_month": 5}` (said 2026-12-17) | ok |
-| 71 | r2263 | repeat_weekday_range | I need to attend badminton coaching every Mon-Fri at 12:30 pm. → `{"kind": "routine", "time": "12:30", "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]}` (said 2028-12-23) | ok |
-| 72 | r4174 | repeat_weekday_range | Swimming every Mon-Fri at 8 pm. → `{"kind": "routine", "time": "20:00", "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]}` (said 2026-03-26) | ok |
-| 73 | r3050 | repeat_weekday_range | Abacus class every Monday to Saturday at 1:15 pm. → `{"kind": "routine", "time": "13:15", "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}` (said 2026-09-14) | ok |
-| 74 | r1557 | repeat_weekdays | I go to gym every Sunday at 3.30 pm. → `{"kind": "routine", "time": "15:30", "weekdays": ["Sunday"]}` (said 2029-04-14) | ok |
-| 75 | r3142 | repeat_weekdays | Swimming every Tuesday and Friday at 5 pm. → `{"kind": "routine", "time": "17:00", "weekdays": ["Tuesday", "Friday"]}` (said 2029-07-12) | ok |
-| 76 | r597 | repeat_weekdays | abacus class every Thursday and Friday at 7.15 pm → `{"kind": "routine", "time": "19:15", "weekdays": ["Thursday", "Friday"]}` (said 2028-11-25) | ok |
-| 77 | r378 | someone_comes | The water purifier technician comes to the house on Jul 16 at 7 am. → `{"kind": "appointment", "date": "2029-07-16", "time": "07:00"}` (said 2029-06-16) | ok |
-| 78 | r2675 | someone_comes | The plumber comes to the house on 4th January at 6 pm. → `{"kind": "appointment", "date": "2029-01-04", "time": "18:00"}` (said 2028-12-13) | ok |
-| 79 | tinc26 | template: income | Har mahine ki 5 tareekh ko Rs. 29500 rent from the tenant credit hoti hai. → `{"kind": "income", "amount": 29500, "day_of_month": 5}` (said 2028-01-14) | ok (Hinglish agreement: rent ... 'hoti hai') |
-| 80 | tinc38 | template: income | I earn ₹11000 tuition income, it comes on the 28th of each month. → `{"kind": "income", "amount": 11000, "day_of_month": 28}` (said 2026-12-21) | ok |
-| 81 | trep199 | template: repeat_monthly | Rent - Rs. 21600 - on the 1st of every month → `{"kind": "bill", "amount": 21600, "day_of_month": 1}` (said 2026-08-06) | ok |
-| 82 | trep40 | template: repeat_monthly | Home loan EMI Rs 27,500 every month on the 1st, dont forget → `{"kind": "bill", "amount": 27500, "day_of_month": 1}` (said 2029-11-20) | ok |
-| 83 | trep57 | template: repeat_monthly | SIP 24k, due on the 3rd of every month. → `{"kind": "bill", "amount": 24000, "day_of_month": 3}` (said 2029-06-20) | ok |
-| 84 | r860 | update_cancelled | Doctor ki appointment cancelled hai. → `{"kind": "update", "action": "cancelled"}` (said 2028-03-13) | ok |
-| 85 | r3407 | update_cancelled | The eye check-up called off today. → `{"kind": "update", "action": "cancelled"}` (said 2027-06-24) | ok |
-| 86 | r3675 | update_changed_amount | Tuition fee corrected to 21.3k, same due date. → `{"kind": "update", "amount": 21300, "action": "changed"}` (said 2027-07-14) | ok |
-| 87 | r1094 | update_changed_amount | The exam fee amount was corrected to ₹37,800, same due date. → `{"kind": "update", "amount": 37800, "action": "changed"}` (said 2027-09-19) | ok |
-| 88 | r1505 | update_done | My haircut is done; paid the stylist in full. → `{"kind": "update", "action": "done"}` (said 2026-08-21) | ok (says both done and paid; 'done' fits) |
-| 89 | r854 | update_done | The doctor visit is done today; no further payment required. → `{"kind": "update", "action": "done"}` (said 2027-09-04) | ok |
-| 90 | r3832 | update_instead | The baby's vaccination is on 20 Mar instead. → `{"kind": "update", "date": "2026-03-20", "action": "moved"}` (said 2026-03-04) | ok |
-| 91 | r1986 | update_instead | Music class is now on April 5 instead. → `{"kind": "update", "date": "2027-04-05", "action": "moved"}` (said 2027-03-19) | ok |
-| 92 | r728 | update_moved_date | My haircut is now postponed to 4th Dec, same time. → `{"kind": "update", "date": "2026-12-04", "action": "moved"}` (said 2026-11-15) | ok |
-| 93 | r2362 | update_moved_date | The health insurance premium payment is now postponed to May 14. → `{"kind": "update", "date": "2029-05-14", "action": "moved"}` (said 2029-04-11) | ok |
-| 94 | r2369 | update_moved_time | My bank visit is now at 3:45 pm, same day. → `{"kind": "update", "time": "15:45", "action": "moved"}` (said 2027-12-31) | ok |
-| 95 | r3577 | update_moved_time | Dentist appointment moved to 6:15 pm same day. → `{"kind": "update", "time": "18:15", "action": "moved"}` (said 2029-08-22) | ok |
-| 96 | r2255 | update_paid | Paid the Mahalaxmi Wholesale in full today. → `{"kind": "update", "action": "paid"}` (said 2028-09-06) | ok |
-| 97 | r808 | update_paid | I paid the Mahalaxmi Wholesale in full this morning. → `{"kind": "update", "action": "paid"}` (said 2027-12-24) | ok |
-| 98 | r2564 | update_part_paid | Paid 3k of the Ganesh Stores today, the remaining amount later. → `{"kind": "update", "amount": 3000, "action": "part_paid"}` (said 2026-04-19) | ok |
-| 99 | r2783 | update_part_paid | Paid Rs 5,200 of Annapurna Flour Mill today, rest later. → `{"kind": "update", "amount": 5200, "action": "part_paid"}` (said 2026-01-31) | ok |
+| 0 | a4738 | answer: how much | Q: Krishna Oil Depot ke kitne paise dene hain? → A: ₹58,400 is now due on 17 May for Krishna Oil Depot. | ok |
+| 1 | a3710 | answer: how much | Q: Mobile recharge kitna hai? → A: /mobile recharge pe due hai ₹3,050. | ERROR: stray '/' at the start of the answer (garbled) |
+| 2 | a3915 | answer: how much | Q: Bank ka refund kitne ka hai? → A: ₹18,100 refund will arrive on 15 Jun 2028. | ERROR: the template question did not bring up the refund fact; the answer's ₹18,100 is not in the facts the model was given |
+| 3 | a4415 | answer: how much | Q: Milk man's monthly payment ke liye kitne paise chahiye? → A: Rs 750 cash ready to pay the milkman on 8 December 2026. | ok |
+| 4 | a545 | answer: what time | Q: Badminton coaching kitne baje? → A: At 8:30 am. | ok |
+| 5 | a3010 | answer: what time | Q: Iron tablet kab kab leni hai, kitne baje? → A: You will take the iron tablet at 2:30 pm. | ok |
+| 6 | a1739 | answer: what time | Q: Hindi class kitne baje se hai? → A: Hindi class hogi 7:45 am. | ok |
+| 7 | a239 | answer: what time | Q: Hindi class kitne baje se hai? → A: Hindi class every Mon-Sat is at 7:45 am. | ok |
+| 8 | a1135 | answer: what time | Q: Kitne baje hai abacus class? → A: Abacus class hoeta hai 1:00 pm. | ok (typo 'hoeta') |
+| 9 | a3222 | answer: what time | Q: Kitne baje leni hai Calcium tablet? → A: You take the calcium tablet at 7:00 am. | ok |
+| 10 | a1812 | answer: what time | Q: Morning walk kis time pe hai? → A: Har din 6:45 pm walk karna hai. | ERROR: the question asks about a 'morning walk' at 6:45 pm (the Hinglish sentence left out 'morning'); question and fact contradict |
+| 11 | a776 | answer: when | Q: Kab tak renew the passport? → A: Passport ko renew karna hoga Tuesday 8 May 2029 tak. | ok (awkward question wording) |
+| 12 | a3393 | answer: when | Q: Vinayak Packaging kab tak dena hai? → A: Till Thursday 13 April 2028, the amount for Vinayak Packaging bill is ₹19,900. | ok |
+| 13 | a949 | answer: when | Q: Training workshop kis din se kis din tak hai? → A: From 24 August 2028 to 27 August 2028. | ok |
+| 14 | r2593 | appointment | Parent-teacher meeting on 31st Jul at 9 pm. → `{"kind": "appointment", "date": "2026-07-31", "time": "21:00"}` (in, said 2026-06-30) | ok (9 pm parent-teacher meeting: unusual time) |
+| 15 | r2092 | appointment | I need to be at home at 7 am on 10 May for the plumber's visit. → `{"kind": "appointment", "date": "2028-05-10", "time": "07:00"}` (en, said 2028-04-14) | ok |
+| 16 | r1135 | dated_exam | Unit test on 30th Jul. → `{"kind": "exam", "date": "2029-07-30"}` (in, said 2029-04-08) | ok |
+| 17 | r272 | dated_exam | Semester exam on Apr 6. → `{"kind": "exam", "date": "2027-04-06"}` (en, said 2026-12-08) | ok |
+| 18 | r2440 | dated_important_date | Dinesh's naming ceremony on 9 May. → `{"kind": "important_date", "date": "2028-05-09"}` (in, said 2028-04-07) | ok |
+| 19 | r3036 | dated_important_date | Kavya's birthday is on 23 October. → `{"kind": "important_date", "date": "2026-10-23"}` (en, said 2026-09-11) | ok |
+| 20 | r973 | dated_shift | I start night shift on June 18. → `{"kind": "shift", "date": "2029-06-18"}` (en, said 2029-04-07) | ok |
+| 21 | r650 | dated_shift | I have night shift on 13 Jan. → `{"kind": "shift", "date": "2029-01-13"}` (en, said 2028-11-12) | ok |
+| 22 | r11 | dated_travel | I need to go to Pune on December 2. → `{"kind": "travel", "date": "2027-12-02"}` (in, said 2027-09-29) | ok |
+| 23 | r2240 | dated_travel | I have a train to Chennai on October 1. → `{"kind": "travel", "date": "2026-10-01"}` (en, said 2026-07-02) | ok |
+| 24 | r476 | deadline | Must return the library books by 17th Oct, last date. → `{"kind": "task", "date": "2026-10-17"}` (in, said 2026-09-18) | ok |
+| 25 | r3661 | deadline | The last date to complete my KYC is 27th Feb. → `{"kind": "task", "date": "2026-02-27"}` (en, said 2026-02-26) | ok |
+| 26 | r2894 | deadline | I must submit the project report by 15 September. → `{"kind": "task", "date": "2027-09-15"}` (en, said 2027-08-13) | ok |
+| 27 | r3074 | deadline | Must pay the advance for the hall by 7th Aug at 6:45 pm. → `{"kind": "task", "date": "2026-08-07", "time": "18:45"}` (in, said 2026-07-27) | ok |
+| 28 | r939 | deadline | The certificate must be attested by Jan 22, which is the last date. → `{"kind": "task", "date": "2030-01-22"}` (en, said 2029-12-26) | ok |
+| 29 | r1556e | earlier sentence of a change | Bike insurance ₹44900 due 13th December. → `{"kind": "bill", "date": "2029-12-13", "amount": 44900}` (in, said 2029-11-28) | ok |
+| 30 | r1313e | earlier sentence of a change | I need to go for a blood test at the lab on 30th May at 4:15 pm. → `{"kind": "appointment", "date": "2027-05-30", "time": "16:15"}` (en, said 2027-05-21) | ok |
+| 31 | r2221e | earlier sentence of a change | My rent of ₹6,500 is due on 3 Apr. → `{"kind": "bill", "date": "2028-04-03", "amount": 6500}` (en, said 2028-02-24) | ok |
+| 32 | r3587e | earlier sentence of a change | My home loan EMI of Rs 22,900 is due on April 27. → `{"kind": "bill", "date": "2029-04-27", "amount": 22900}` (in, said 2029-03-25) | ok |
+| 33 | r1029e | earlier sentence of a change | Property tax ₹36,600 due 24th July. → `{"kind": "bill", "date": "2026-07-24", "amount": 36600}` (en, said 2026-07-16) | ok |
+| 34 | r2684e | earlier sentence of a change | Music class on July 27 at 7 am. → `{"kind": "appointment", "date": "2027-07-27", "time": "07:00"}` (in, said 2027-06-28) | ok |
+| 35 | r2709e | earlier sentence of a change | I need to go for an eye check-up on 4 January at 9:30 pm. → `{"kind": "appointment", "date": "2026-01-04", "time": "21:30"}` (in, said 2026-01-01) | ok (9:30 pm eye check-up: unusual time) |
+| 36 | r3190e | earlier sentence of a change | Hostel fee of 35.4k is due on 12th Dec. → `{"kind": "bill", "date": "2026-12-12", "amount": 35400}` (en, said 2026-11-06) | ok |
+| 37 | r457e | earlier sentence of a change | Car service on 30th Jun at 2:30 pm. → `{"kind": "appointment", "date": "2026-06-30", "time": "14:30"}` (en, said 2026-05-26) | ok |
+| 38 | r3836e | earlier sentence of a change | I have a physiotherapy session on June 21 at 7:30 pm. → `{"kind": "appointment", "date": "2029-06-21", "time": "19:30"}` (en, said 2029-05-25) | ok |
+| 39 | r2564e | earlier sentence of a change | Ganesh Stores bill of 55.7k due 7 May. → `{"kind": "bill", "date": "2026-05-07", "amount": 55700}` (en, said 2026-04-06) | ok |
+| 40 | r1510e | earlier sentence of a change | Water bill of ₹1,900 due 7 Oct. → `{"kind": "bill", "date": "2027-10-07", "amount": 1900}` (en, said 2027-09-23) | ok |
+| 41 | r2821e | earlier sentence of a change | School fees 8.6k due April 14. → `{"kind": "bill", "date": "2028-04-14", "amount": 8600}` (en, said 2028-04-02) | ok |
+| 42 | r1798e | earlier sentence of a change | Project review on 16 Oct at 6 pm. → `{"kind": "appointment", "date": "2026-10-16", "time": "18:00"}` (in, said 2026-09-18) | ok |
+| 43 | r4662 | income | Rent from tenant comes in ₹24300 on the 1st of every month. → `{"kind": "income", "amount": 24300, "day_of_month": 1}` (in, said 2029-09-24) | ok |
+| 44 | r4708 | income | I receive ₹36600 on the 1st of every month from my FD interest. → `{"kind": "income", "amount": 36600, "day_of_month": 1}` (en, said 2026-01-10) | ok |
+| 45 | r3923 | keep_ready | 19 March ko maid se Rs. 1500 cash ready rakhna hai. → `{"kind": "bill", "date": "2029-03-19", "amount": 1500}` (hi, said 2029-03-12) | ERROR: garbled Hinglish ('maid se ... cash ready rakhna hai': cash from the maid) |
+| 46 | r1355 | keep_ready | I need to keep 2.6k cash ready to pay on Jan 21 for COD. → `{"kind": "bill", "date": "2027-01-21", "amount": 2600}` (en, said 2027-01-17) | ok |
+| 47 | r2876 | note | Amma prefers the blue saree for the function. → `{"kind": "note"}` (in, said 2029-05-22) | ok |
+| 48 | r3941 | note | Spare key with neighbour. → `{"kind": "note"}` (in, said 2029-09-14) | ok |
+| 49 | r5169 | owe_by_me | I need to pay Jaya 4.2k by 13 June. → `{"kind": "bill", "date": "2028-06-13", "amount": 4200}` (en, said 2028-06-08) | ok |
+| 50 | r2159 | owe_by_me | 1600 rs dena hai Suresh ko. → `{"kind": "bill", "amount": 1600}` (hi, said 2029-01-03) | ok |
+| 51 | r338 | plain_appointment | Doctor visit on June 12 at 12 pm. → `{"kind": "appointment", "date": "2027-06-12", "time": "12:00"}` (in, said 2027-05-25) | ok |
+| 52 | r2426 | plain_appointment | I have a parent-teacher meeting on 24th June at 7.30 am. → `{"kind": "appointment", "date": "2029-06-24", "time": "07:30"}` (en, said 2029-05-25) | ok |
+| 53 | r1921 | plain_bill | My home loan EMI of ₹44,600 is due on 14th October. → `{"kind": "bill", "date": "2027-10-14", "amount": 44600}` (en, said 2027-09-26) | ok |
+| 54 | r3146 | plain_bill | Om Enterprises bill of 53400 rs due 19 Nov. → `{"kind": "bill", "date": "2026-11-19", "amount": 53400}` (in, said 2026-11-05) | ok |
+| 55 | r3263 | range | My school holidays are from 3 to 6 January. → `{"kind": "important_date", "date": "2029-01-03", "end_date": "2029-01-06"}` (en, said 2028-11-02) | ok |
+| 56 | r2038 | range | I will be on an offsite from 28 February to 6 March. → `{"kind": "appointment", "date": "2026-02-28", "end_date": "2026-03-06"}` (en, said 2026-02-09) | ok |
+| 57 | r3671 | range | My school holidays are from 15 to 17 February. → `{"kind": "important_date", "date": "2026-02-15", "end_date": "2026-02-17"}` (en, said 2026-01-08) | ok |
+| 58 | r2474 | receivable | Suresh will return ₹11,700 to me on Aug 16. → `{"kind": "receivable", "date": "2028-08-16", "amount": 11700}` (in, said 2028-08-06) | ok |
+| 59 | r2008 | receivable | Anil will return ₹19900 to me on 8 December. → `{"kind": "receivable", "date": "2026-12-08", "amount": 19900}` (in, said 2026-11-22) | ok |
+| 60 | r1646 | receivable | Lalitha Bhat will return Rs 17,900 on March 27. → `{"kind": "receivable", "date": "2029-03-27", "amount": 17900}` (in, said 2029-03-07) | ok |
+| 61 | r1348 | receivable | I will receive Rs. 19800 refund from Flipkart by January 1. → `{"kind": "receivable", "date": "2030-01-01", "amount": 19800}` (en, said 2029-12-23) | ok |
+| 62 | r1132 | repeat_daily | Glimepiride 1, every day, at 10:30 am and 1 pm. → `{"kind": "medicine", "time": "10:30", "extra_times": ["13:00"], "every_day": true}` (en, said 2026-01-12) | ok |
+| 63 | r3740 | repeat_daily | Daily dog feed karana hai 3 pm se tak. → `{"kind": "routine", "time": "15:00", "every_day": true}` (hi, said 2027-11-16) | ERROR: garbled Hinglish ('3 pm se tak') |
+| 64 | r830 | repeat_daily | Amlodipine 5 every day at 3:45 pm and 9 pm. → `{"kind": "medicine", "time": "15:45", "extra_times": ["21:00"], "every_day": true}` (in, said 2029-11-28) | ok |
+| 65 | r1475 | repeat_daily | Water the plants daily at 10:30 am and 10:45 am. → `{"kind": "routine", "time": "10:30", "extra_times": ["10:45"], "every_day": true}` (in, said 2026-09-27) | ok (two close times) |
+| 66 | r2175 | repeat_daily | Atorvastatin 10, every night, at 9 pm and 9:30 pm. → `{"kind": "medicine", "time": "21:00", "extra_times": ["21:30"], "every_day": true}` (in, said 2029-03-25) | ok |
+| 67 | r4772 | repeat_monthly | Tuition fees of Rs 27,100, dena hai every month 3rd ko. → `{"kind": "bill", "amount": 27100, "day_of_month": 3}` (hi, said 2028-02-29) | ok |
+| 68 | r4705 | repeat_monthly | Society maintenance of ₹6700 on the 10th of every month. → `{"kind": "bill", "amount": 6700, "day_of_month": 10}` (en, said 2027-11-21) | ok |
+| 69 | r1631 | repeat_weekday_range | I need to attend evening classes every Mon-Fri at 4:15 pm. → `{"kind": "routine", "time": "16:15", "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]}` (en, said 2027-01-09) | ok |
+| 70 | r2840 | repeat_weekday_range | office cab every Tue-Sat at 3:45 pm → `{"kind": "routine", "time": "15:45", "weekdays": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}` (in, said 2026-11-08) | ok |
+| 71 | r1754 | repeat_weekday_range | I go to gym every Tue-Sat at 4 pm. → `{"kind": "routine", "time": "16:00", "weekdays": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}` (en, said 2028-09-11) | ok |
+| 72 | r3858 | repeat_weekdays | Cricket practice every Wednesday and Thursday at 8:45 am. → `{"kind": "routine", "time": "08:45", "weekdays": ["Wednesday", "Thursday"]}` (en, said 2026-08-13) | ok |
+| 73 | r3389 | repeat_weekdays | Cricket practice every Wednesday and Sunday at 9 am. → `{"kind": "routine", "time": "09:00", "weekdays": ["Wednesday", "Sunday"]}` (en, said 2027-04-09) | ok |
+| 74 | r2307 | repeat_weekdays | abacus class every Monday and Wednesday at 9 pm. → `{"kind": "routine", "time": "21:00", "weekdays": ["Monday", "Wednesday"]}` (in, said 2027-05-25) | ok |
+| 75 | r660 | someone_comes | The cable guy comes to the house on 22nd Dec at 10 am. → `{"kind": "appointment", "date": "2026-12-22", "time": "10:00"}` (in, said 2026-11-28) | ok |
+| 76 | r3081 | someone_comes | The electrician comes to the house on 7th May at 12 noon. → `{"kind": "appointment", "date": "2028-05-07", "time": "12:00"}` (in, said 2028-04-30) | ok |
+| 77 | r164 | someone_comes | The electrician will come to my house on 14th Jun at 12 noon. → `{"kind": "appointment", "date": "2027-06-14", "time": "12:00"}` (en, said 2027-06-03) | ok |
+| 78 | tinc143 | template: income | I receive Rs 22,100 as tuition income every month on the 10th. → `{"kind": "income", "amount": 22100, "day_of_month": 10}` (in, said 2029-08-28) | ok |
+| 79 | tinc44 | template: income | Shop rent Rs. 36900 hai, har mahine ki 1 tareekh ko aata hai. → `{"kind": "income", "amount": 36900, "day_of_month": 1}` (hi, said 2029-03-11) | ok |
+| 80 | trep93 | template: repeat_monthly | Cook's salary Rs. 18200 hai, every month 28th ko. → `{"kind": "bill", "amount": 18200, "day_of_month": 28}` (hi, said 2027-10-09) | ok |
+| 81 | trep129 | template: repeat_monthly | Internet bill (₹900) every month on the 28th. → `{"kind": "bill", "amount": 900, "day_of_month": 28}` (en, said 2028-07-29) | ok |
+| 82 | trep104 | template: repeat_monthly | I pay Rs. 12000 chit fund on the 2nd of every month. → `{"kind": "bill", "amount": 12000, "day_of_month": 2}` (in, said 2027-08-15) | ok |
+| 83 | r3398 | update_cancelled | The electrician visit is cancelled. → `{"kind": "update", "action": "cancelled"}` (en, said 2027-03-03) | ok |
+| 84 | r2965 | update_cancelled | The passport office visit is cancelled. → `{"kind": "update", "action": "cancelled"}` (in, said 2027-11-18) | ok |
+| 85 | r3802 | update_changed_amount | Exam fee revised to 21.5k, same due date. → `{"kind": "update", "amount": 21500, "action": "changed"}` (in, said 2028-12-10) | ok |
+| 86 | r588 | update_changed_amount | The tuition fees amount was revised to 40.4k, due on the same date. → `{"kind": "update", "amount": 40400, "action": "changed"}` (en, said 2028-02-04) | ok |
+| 87 | r2096 | update_done | My physiotherapy session is completed today. → `{"kind": "update", "action": "done"}` (en, said 2026-02-16) | ok |
+| 88 | r1939 | update_done | Haircut done already. → `{"kind": "update", "action": "done"}` (in, said 2029-03-22) | ok |
+| 89 | r1909 | update_instead | The broadband bill is now due on February 7 instead. → `{"kind": "update", "date": "2027-02-07", "action": "moved"}` (in, said 2027-01-26) | ok |
+| 90 | r64 | update_instead | The society maintenance is now on Apr 8 instead. → `{"kind": "update", "date": "2026-04-08", "action": "moved"}` (in, said 2026-03-07) | ok |
+| 91 | r30 | update_moved_date | The gas cylinder delivery is rescheduled to July 7. → `{"kind": "update", "date": "2026-07-07", "action": "moved"}` (en, said 2026-06-16) | ok |
+| 92 | r2528 | update_moved_date | Society maintenance is now on 23 November. → `{"kind": "update", "date": "2028-11-23", "action": "moved"}` (in, said 2028-11-01) | ok |
+| 93 | r2548 | update_moved_date | The interview is now on 14 April, same time. → `{"kind": "update", "date": "2026-04-14", "action": "moved"}` (in, said 2026-04-01) | ok |
+| 94 | r2487 | update_moved_time | Ab bank visit 2 pm se hai. → `{"kind": "update", "time": "14:00", "action": "moved"}` (hi, said 2029-02-26) | ok |
+| 95 | r3438 | update_moved_time | The society meeting is now at 8 am, same day. → `{"kind": "update", "time": "08:00", "action": "moved"}` (in, said 2028-02-02) | ok |
+| 96 | r178 | update_paid | I paid the DTH recharge in full today. → `{"kind": "update", "action": "paid"}` (en, said 2028-01-31) | ok |
+| 97 | r1081 | update_paid | I paid the society maintenance in full today. → `{"kind": "update", "action": "paid"}` (en, said 2029-12-14) | ok |
+| 98 | r3612 | update_part_paid | paid ₹150 of the bus pass today, rest later → `{"kind": "update", "amount": 150, "action": "part_paid"}` (in, said 2026-08-31) | ok |
+| 99 | r3453 | update_part_paid | Paid ₹7,400 of bike insurance ko, remaining later karna hai. → `{"kind": "update", "amount": 7400, "action": "part_paid"}` (hi, said 2029-09-07) | ERROR: garbled Hinglish ('of bike insurance ko') |

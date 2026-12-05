@@ -157,3 +157,58 @@ def test_rebalancing_cuts_templates_first_and_caps_their_share():
          [{"id": f"t{k}", "stage": "reader", "type": "y", "source": "template"} for k in range(30)]
     kept, cut = balance.cap_templates(ex, rnd.Random(1))
     assert sum(e.get("source") == "template" for e in kept) == 10 and len(cut) == 20
+
+
+# ---- 5 Dec, after the owner's check of 20: meaning checks, template questions, stricter answer checks
+
+@pytest.mark.parametrize("s,text,problem", [
+    (Sample("range", "en", D, {"kind": "shift", "date": "2027-03-20", "end_date": "2027-03-25"}, "night shift from 20 to 25 March", []),
+     "My salary will be delayed from 20 to 25 March.", "money word"),
+    (Sample("repeat_daily", "en", D, {"kind": "medicine", "time": "13:15", "extra_times": [], "every_day": True}, "Vitamin D3, every night, at 1:15 pm", []),
+     "Vitamin D3 every night at 1:15 pm.", "part of the day"),
+    (Sample("dated_important_date", "en", D, {"kind": "important_date", "date": "2027-05-26"}, "Mohan's wedding anniversary on 26 May", []),
+     "My wedding anniversary is on 26 May.", "does not name Mohan"),
+    (Sample("repeat_weekdays", "en", D, {"kind": "routine", "time": "18:00", "weekdays": ["Monday"]}, "cricket practice every Monday at 6 pm", []),
+     "Football every Monday at 6 pm.", "does not say what it is about"),
+])
+def test_the_verifier_catches_a_sentence_that_means_something_else(s, text, problem):
+    assert any(p.startswith(problem) for p in problems(s, text))
+
+
+def test_the_meaning_checks_pass_good_sentences():
+    ok = [(Sample("repeat_daily", "en", D, {"kind": "medicine", "time": "21:00", "extra_times": [], "every_day": True}, "Calcium tablet, every night, at 9 pm", []),
+           "Calcium tablet every night at 9 pm."),
+          (Sample("range", "en", D, {"kind": "shift", "date": "2027-03-20", "end_date": "2027-03-25"}, "night shift from 20 to 25 March", []),
+           "Night shift from 20 to 25 March."),
+          (Sample("repeat_weekdays", "en", D, {"kind": "routine", "time": "06:30", "weekdays": ["Monday"]}, "swimming every Monday at 6:30 am", []),
+           "I swim every Monday at 6:30 am.")]
+    for s, text in ok:
+        assert not [p for p in problems(s, text) if not p.startswith("missing phrase")]
+
+
+def test_template_questions_ask_the_right_way_round():
+    from chirii.s7.rework import question
+    owe = Sample("owe_by_me", "en", D, {"kind": "bill", "date": "2027-03-20", "amount": 900}, "the person owes Zoya ₹900 and must return it by 20 March", [])
+    comes = Sample("someone_comes", "en", D, {"kind": "appointment", "date": "2027-03-20", "time": "10:00"}, "the carpenter comes to the house on 20 March at 10 am", [])
+    for i in range(10):
+        assert "dene" in question(i, "date", owe, owe.item) or "lautana" in question(i, "date", owe, owe.item)
+        assert "aayega" in question(i, "date", comes, comes.item)
+        assert "Zoya" in question(i, "amount", owe, owe.item)
+
+
+def test_answer_checks_catch_a_repeated_question_and_need_every_time():
+    from chirii.s7.rework import must_include, repeats_question
+    assert repeats_question("Gym karna hai kitne baje? 12:30 pm.", ["Gym karna hai kitne baje?"])
+    assert repeats_question("Gym karna hai 12:30 pm pe.", ["Gym karna hai kitne baje?"])        # opens with its first words
+    assert not repeats_question("12:30 pm pe gym hai.", ["Gym karna hai kitne baje?"])
+    assert must_include("time", {"time": "07:45", "extra_times": ["13:45"]}) == [{"time": "07:45"}, {"time": "13:45"}]
+
+
+def test_fact_lines_show_every_time_and_mark_a_corrected_amount(tmp_path):
+    from chirii.app.assistant import fact_line_v2
+    from chirii.app.formatting import when_text
+    assert when_text({"kind": "medicine", "time": "07:45", "other_times": ["13:45"]}) == ["at 7:45 am and 1:45 pm"]
+    item = {"kind": "bill", "text": "Exam fee 35.4k due 4th October.", "date": "2027-10-04", "end_date": None, "time": None,
+            "amount": 37800, "paid_amount": 0, "status": "open", "confirmed": True, "other_dates": []}
+    line = fact_line_v2(item, [{"field": "amount", "old_value": "35400", "new_value": "37800"}], date(2027, 9, 20), "Exam fee kitna hai?")
+    assert "35.4k" not in line and "with values changed since left out" in line and "₹37,800" in line

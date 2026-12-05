@@ -1117,3 +1117,49 @@ the answer check requires every time of the asked item and rejects a value that 
 
 **Owner's 20:** `chirii/data/s7/CHECK_OWNER_20.md` (2 from each family, none in the builder's 100). Nothing is
 trained before the owner has checked them.
+
+### S7 data, round 2: after the owner's check of 20 (5 December 2026; nothing trained)
+
+**Owner's check of 20 (round 1): 4 wrong (20%):** #3 a4585, #12 r3381 (garbled Hinglish reader sentence), #16 a1794
+(answer repeats the question), #18 a2941 (garbled question). Verdicts in `CHECK_OWNER_20_round1.md`.
+
+**How #3 passed.** Not the "k" amount check (35.4k reads as ₹35,400) and not a wrong label. A later change ("The exam
+fee amount was corrected to ₹37,800, same due date") updated the item, and the app's memory line quoted the old
+sentence with "35.4k" next to "amount ₹37,800" without saying the amount had changed. It did this for dates and times
+but not for amounts. **App fix:** a corrected amount is now treated like a moved date (the old amount is taken out of
+the quoted sentence, marked "with values changed since left out"), and "Current details" shows every time of an item
+("at 7:45 am and 1:45 pm"; only the first was shown). Both are in `chirii/app` (assistant, formatting, planner), with
+tests; earlier tagged results stand for their tags.
+
+**Verifier: meaning checks added, and every training sentence re-verified.** Re-running the old verifier dropped 0. The
+round-2 question templates showed sentences that pass every value check but say something else, so three checks were
+added: money words in an item that is not about money ("My salary will be delayed…" for a night-shift range); a word
+for part of the day that does not fit the times ("every night at 1:15 pm"); English sentences must name what the item
+is about, including the person for a birthday or anniversary. **Dropped: 163 of 3,467** (119 part of the day, 21 not
+naming the item, 20 money words, 3 missing name). Some drops are false (e.g. "Aunt and uncle visiting" for a relatives'
+visit); dropping is safe. Templates re-verified: 0 dropped. Cause logged for later: the sampler picks "every morning" or
+"every night" from the first time only.
+
+**Hinglish fluency check** (7B, yes/no, "Is this a natural, meaningful sentence?"): 364 Hinglish reader sentences
+checked, **5 dropped**. On 14 known sentences it passed all 7 good ones but caught only 3 of 7 garbled ones (it passed
+round 1's #12): a weak filter.
+
+**Answers.** Questions replaced by code templates (kab, kis din, kab tak, kitne baje, kitna, kitne paise…); prompts
+rebuilt by the app as it is now; the 7B's answers re-marked (no new writing). Of 1,269: 880 passed (dropped: 185 not
+fluent, 86 repeat the question or its opening words, 59 now answered by code, 52 miss a time or date, 12 have a time
+from another fact); 41 more went with their dropped sentence.
+
+**Builder's round-2 check: new stratified 100** (none from round 1; `CHECK_BUILDER_100.md`): **6 errors (6%)**.
+Answers 3 of 14: one whose template question did not bring up the asked fact, so its amount is not in the facts the
+model saw (the re-mark did not check this); one garbled; one whose question and fact contradict. Reader 3 of 86
+(3.5%), **all three in the 7B's Hinglish sentences (3 of the 6 in the sample)**; the 80 other reader sentences had
+none. By family: money 1/12 and repeat 1/16 and change 1/31 are each above 5% because of one Hinglish sentence.
+
+**Applied (owner's rule):** the answers still fail, so **this round trains reader + replay only**: 4,699 train + 247
+validation (3,946 reader, of them 296 template; 1,000 replay); contamination 0. Tables:
+`DATA_TABLES.md` (with answers: `DATA_TABLES_with_answers.md`).
+
+**For the owner's decision:** the 7B's Hinglish reader sentences (about 330 left) fail the per-family limit; the
+fluency check does not catch them. Options: drop them (Hinglish sentences would then come only from the monthly and
+income templates), or write Hinglish reader sentences from code templates as was done for monthly and income.
+**Owner's round-2 20:** `CHECK_OWNER_20.md`, from the reader data that would be trained. Nothing is trained.

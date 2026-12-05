@@ -59,8 +59,15 @@ def label_for(item: Dict[str, Any], day: Optional[date] = None, hhmm: Optional[s
 MONTH_WORDS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)"
 
 
-def strip_when(text: str, dates: bool = True, times: bool = True) -> str:
-    """The sentence without its date or time phrases, for an item whose date or time was changed later (S4b)."""
+AMOUNT_PHRASE = re.compile(r"\s*\b(of\s+)?(?:₹\s?\d[\d,]*(?:\.\d+)?|(?:rs\.?|inr)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:k|rs\.?|rupees)(?![a-z]))",
+                           re.I)
+
+
+def strip_when(text: str, dates: bool = True, times: bool = True, amounts: bool = False) -> str:
+    """The sentence without its date or time phrases, for an item whose date or time was changed later (S4b); with
+    amounts=True also without its amounts, for an item whose amount was corrected later (S7, 5 Dec)."""
+    if amounts:
+        text = AMOUNT_PHRASE.sub("", text.replace("₹ ", "₹"))
     if dates:
         text = re.sub(rf"\s*\b(on|by|before|from|till|until)?\s*(the\s+)?\d{{1,2}}(st|nd|rd|th)?\s+(of\s+)?{MONTH_WORDS}\b\.?", "", text, flags=re.I)
         text = re.sub(rf"\s*\b(on|by|before)?\s*{MONTH_WORDS}\s+\d{{1,2}}(st|nd|rd|th)?\b", "", text, flags=re.I)

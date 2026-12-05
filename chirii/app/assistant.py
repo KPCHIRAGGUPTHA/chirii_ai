@@ -79,7 +79,8 @@ def fact_line_v2(item: Dict[str, Any], history: List[Dict[str, Any]], today: dat
     superseded dates or times taken out, and the history only if the question asks about the original or previous
     value. An item with several dates lists each with its label ("DBMS on Wednesday 9 December"), or only the next
     upcoming one if the question says "next"; never just the first stored date."""
-    changed_fields = {h["field"] for h in history if h["field"] in ("date", "end_date", "time")}
+    # S7 (5 Dec): a corrected amount counts too; before, the old amount stayed in the quoted sentence next to the new one
+    changed_fields = {h["field"] for h in history if h["field"] in ("date", "end_date", "time", "amount")}
     show_history = bool(HISTORY_QUESTION.search(question))
     if item.get("other_dates"):
         days = sorted([item["date"], *item["other_dates"]])
@@ -101,7 +102,8 @@ def fact_line_v2(item: Dict[str, Any], history: List[Dict[str, Any]], today: dat
         details.append(f"status: {status}")
     said = item["text"]
     if changed_fields and not show_history:
-        said = strip_when(said, dates="date" in changed_fields or "end_date" in changed_fields, times="time" in changed_fields)
+        said = strip_when(said, dates="date" in changed_fields or "end_date" in changed_fields, times="time" in changed_fields,
+                          amounts="amount" in changed_fields)
         line = f"[{KIND_LABELS.get(item['kind'], item['kind'])}] You said (with values changed since left out): \"{said}\""
     else:
         line = f"[{KIND_LABELS.get(item['kind'], item['kind'])}] You said: \"{said}\""

@@ -7,7 +7,7 @@ for owing, receiving and deadlines must fit the kind. Returns the problems; an e
 
 import re
 from datetime import date, timedelta
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 from chirii.app.memory.extract import find_times
 from chirii.app.memory.hybrid import grounded_dates, grounded_days_of_month, grounded_times
@@ -104,4 +104,80 @@ def problems(sample: Sample, sentence: str) -> List[str]:
         out.append("reads as a deadline")
     if kind == "update" and item.get("action") in ("moved",) and not item.get("date") and not item.get("time"):
         out.append("a move with no new value")
+    out += meaning_problems(sample, s)
+    return out
+
+
+# ---------------------------------------------------------------- meaning (owner's check, 5 Dec)
+# Sentences that pass every value check but say something else: "My salary will be delayed from 10 to 17 November"
+# for a night-shift range, "Tuition fees due every Monday to Friday" for a routine, "every night at 1:15 pm",
+# "My wedding anniversary" for Mohan's.
+
+MONEY_WORDS = re.compile(r"₹|\b(pay|paid|payment|fees?|salary|bill|emi|rent|refund|rs\.?|rupees|udhaar|paise)\b", re.I)
+DAY_PARTS = {   # a word for part of the day, and the clock times (minutes) it can go with
+    "morning": (re.compile(r"\b(morning|subah)\b", re.I), lambda m: 4 * 60 <= m < 12 * 60),
+    "afternoon": (re.compile(r"\b(afternoon|dopahar)\b", re.I), lambda m: 12 * 60 <= m < 17 * 60),
+    "evening": (re.compile(r"\b(evening|shaam)\b", re.I), lambda m: 15 * 60 <= m < 21 * 60),
+    "night": (re.compile(r"\b(night|tonight|raat)\b", re.I), lambda m: m >= 18 * 60 or m < 4 * 60),
+}
+STOP = {"the", "for", "from", "with", "and", "visit", "class", "classes", "session", "appointment", "bill", "fee", "fees"}
+
+
+def subject(s: Sample) -> Tuple[str, str]:
+    """(role, words): what the item is about, from the brief code wrote. role: thing, person or refund."""
+    b, t = s.brief, s.type_name
+    cut = lambda sep: b.split(sep)[0].strip()
+    if t == "repeat_daily":
+        return "thing", cut(", ")
+    if t in ("repeat_weekdays", "repeat_weekday_range"):
+        return "thing", cut(" every ")
+    if t in ("repeat_monthly", "income", "plain_bill"):
+        return "thing", cut(" of ")
+    if t == "range":
+        return "thing", cut(" from ")
+    if t in ("plain_appointment", "appointment", "keep_ready") or t.startswith("dated_"):
+        return "thing", cut(" on ")
+    if t == "someone_comes":
+        return "thing", re.match(r"the (.+?) comes", b).group(1)
+    if t == "deadline":
+        return "thing", re.match(r"must (.+?) by ", b).group(1)
+    if t == "owe_by_me":
+        return "person", re.match(r"the person owes (.+?) (₹|Rs|\d)", b).group(1).strip()
+    if t == "receivable":
+        m = re.match(r"(.+?) (owes the person|will return)", b)
+        if m:
+            return "person", m.group(1)
+        return "refund", re.search(r" from (.+?) is due", b).group(1)
+    raise ValueError(f"no subject for {t}")
+
+
+def minutes(hhmm: str) -> int:
+    return int(hhmm[:2]) * 60 + int(hhmm[3:])
+
+
+def meaning_problems(sample: Sample, s: str) -> List[str]:
+    out: List[str] = []
+    item, kind = sample.item, sample.item["kind"]
+    try:
+        role, about = (None, "") if sample.brief.startswith("template:") else subject(sample)   # templates name it by construction
+    except (ValueError, AttributeError):
+        role, about = None, ""
+    # money words only in money items (or when the item's own name has them: "pay the advance", "tuition fees")
+    if kind not in ("bill", "receivable", "income", "update") and not MONEY_WORDS.search(about):
+        found = MONEY_WORDS.search(s)
+        if found:
+            out.append(f"money word {found.group(0)!r} in a {kind} item")
+    # a word for part of the day must fit every time said
+    times = [minutes(t) for t in [item.get("time"), *item.get("extra_times", [])] if t]
+    parts = [fits for pattern, fits in DAY_PARTS.values() if pattern.search(s)]
+    if times and parts and not all(any(fits(m) for fits in parts) for m in times):
+        out.append("part of the day does not fit the time")
+    # English sentences name what the item is about (a person's name for a birthday or anniversary)
+    if about and sample.lang != "hi" and role == "thing":
+        name = re.match(r"([A-Z][a-z]+)'s ", about)
+        if name and name.group(1).lower() not in s.lower():
+            out.append(f"does not name {name.group(1)}")
+        words = [w for w in re.findall(r"[a-z]+", about.lower()) if len(w) >= 3 and w not in STOP]
+        if words and not any(re.search(rf"\b{w[:4]}", s, re.I) for w in words):
+            out.append(f"does not say what it is about ({about})")
     return out

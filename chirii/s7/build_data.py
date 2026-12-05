@@ -493,12 +493,42 @@ def stage_finish(args) -> None:
     sys.path.insert(0, str(REPO_ROOT))
     from phase9.check_contamination import ContaminationChecker
     examples = reader_examples()
-    first_pool = [r for r in rows("reader_attempts.jsonl") if r["kept"] and r["i"] < FIRST_READER_ATTEMPTS]
-    for r in rows("answer_attempts.jsonl"):
-        if r["kept"]:
-            field, kind = (r["field"], r["asked_kind"]) if "field" in r else first_run_choice(r["i"], first_pool)
-            examples.append({"id": f"a{r['i']}", "stage": "answers", "type": "hinglish_answer", "lang": "hi",
-                             "field": field, "asked_kind": kind, "text": r["question"], "messages": r["messages"]})
+    rework: Dict[str, Any] = {}
+    if (OUT / "rework_reverify.jsonl").exists():
+        # the owner's check of 20 (5 Dec): drop sentences the stricter verifier rejects, and the 7B's Hinglish sentences
+        # its own fluency check rejects; a change and its earlier sentence go together
+        failing = {r["id"] for r in rows("rework_reverify.jsonl") if r["problems"]}
+        fluency = {r["text"]: r["fluent"] for r in rows("rework_fluency.jsonl")} if (OUT / "rework_fluency.jsonl").exists() else {}
+        not_fluent = {e["id"] for e in examples if e["lang"] == "hi" and e.get("source") != "template"
+                      and not e.get("parent") and fluency.get(e["text"]) is False}
+        bad = failing | not_fluent
+        bad |= {e["parent"] for e in examples if e.get("parent") and e["id"] in bad}
+        rework = {"verifier_dropped": len(failing), "fluency_checked": sum(1 for e in examples if e["lang"] == "hi"
+                  and e.get("source") != "template" and not e.get("parent")), "fluency_dropped": len(not_fluent - failing)}
+        examples = [e for e in examples if e["id"] not in bad and e.get("parent") not in bad]
+    if args.no_answers:
+        rework["answers"] = "left out this round"
+    elif (OUT / "rework_answers.jsonl").exists():
+        done = rows("rework_answers.jsonl")
+        bad = bad if rework else set()
+        dropped_answers = 0
+        for r in done:
+            if r.get("kept") and r.get("target") in bad:      # its item's sentence was dropped above
+                dropped_answers += 1
+            elif r.get("kept"):
+                examples.append({"id": f"a{r['i']}", "stage": "answers", "type": "hinglish_answer", "lang": "hi",
+                                 "field": r["field"], "asked_kind": r["asked_kind"], "text": r["question"],
+                                 "messages": r["messages"]})
+        rework["answers_rechecked"] = len(done)
+        rework["answers_kept_by_checks"] = sum(1 for r in done if r.get("kept"))
+        rework["answers_dropped_with_their_sentence"] = dropped_answers
+    else:
+        first_pool = [r for r in rows("reader_attempts.jsonl") if r["kept"] and r["i"] < FIRST_READER_ATTEMPTS]
+        for r in rows("answer_attempts.jsonl"):
+            if r["kept"]:
+                field, kind = (r["field"], r["asked_kind"]) if "field" in r else first_run_choice(r["i"], first_pool)
+                examples.append({"id": f"a{r['i']}", "stage": "answers", "type": "hinglish_answer", "lang": "hi",
+                                 "field": field, "asked_kind": kind, "text": r["question"], "messages": r["messages"]})
     for r in rows("replay_answers.jsonl"):
         if r.get("messages"):
             examples.append({"id": f"p{r['i']}", "stage": "replay", "type": "replay", "lang": "en",
@@ -519,11 +549,22 @@ def stage_finish(args) -> None:
         (OUT / name).write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in part), encoding="utf-8")
     # stratified checks (owner, 5 Dec): the builder's 100 has at least 2 from every group, the owner's 20 has 2 from
     # every family; the two samples share no example
-    pool = [e for e in clean if e["stage"] in ("reader", "answers")]
-    builder = balance.stratified(pool, balance.stratum, 100, random.Random(SEED + 1), floor=2)
-    taken = {e["id"] for e in builder}
-    owner = balance.stratified([e for e in pool if e["id"] not in taken], balance.family, 20, random.Random(SEED + 2), floor=2)
-    for name, part in (("check_builder_100.jsonl", builder), ("check_owner_20.jsonl", owner)):
+    earlier_samples = {json.loads(line)["id"] for name in ("check_builder_100_round1.jsonl", "check_owner_20_round1.jsonl")
+                       if (OUT / name).exists() for line in (OUT / name).read_text(encoding="utf-8").splitlines() if line}
+    pool = [e for e in clean if e["stage"] in ("reader", "answers") and e["id"] not in earlier_samples]
+    if args.keep_builder_check:
+        # the builder's 100 was already checked on this data (with answers); the reader part of the data is the same,
+        # so it stands, and only the owner's 20 is drawn again, from what will be trained
+        builder = rows("check_builder_100.jsonl")
+        taken = {e["id"] for e in builder}
+        owner = balance.stratified([e for e in pool if e["id"] not in taken], balance.family, 20, random.Random(SEED + 2), floor=2)
+        parts = (("check_owner_20.jsonl", owner),)
+    else:
+        builder = balance.stratified(pool, balance.stratum, 100, random.Random(SEED + 1), floor=2)
+        taken = {e["id"] for e in builder}
+        owner = balance.stratified([e for e in pool if e["id"] not in taken], balance.family, 20, random.Random(SEED + 2), floor=2)
+        parts = (("check_builder_100.jsonl", builder), ("check_owner_20.jsonl", owner))
+    for name, part in parts:
         (OUT / name).write_text("".join(json.dumps({**e, "group": balance.stratum(e), "family": balance.family(e)},
                                                    ensure_ascii=False) + "\n" for e in part), encoding="utf-8")
     (OUT / "DATA_TABLES.md").write_text(tables, encoding="utf-8")
@@ -534,7 +575,7 @@ def stage_finish(args) -> None:
         "train": len(train), "val": len(val), "by_stage": count(clean, "stage"), "by_type": count(clean, "type"),
         "by_lang": count(clean, "lang"), "by_source": count([{**e, "source": e.get("source", "model")} for e in clean], "source"),
         "template_by_type": count([e for e in clean if e.get("source") == "template"], "type"),
-        "balanced_dropped": len(cut), "known_gaps": gaps,
+        "balanced_dropped": len(cut), "known_gaps": gaps, "rework": rework,
         "reader_attempts": len(rows("reader_attempts.jsonl")), "answer_attempts": len(rows("answer_attempts.jsonl")),
         "sha256": {name: hashlib.sha256((OUT / name).read_bytes()).hexdigest() for name in ("train.jsonl", "val.jsonl")},
     }
@@ -561,6 +602,8 @@ def main() -> None:
     parser.add_argument("--target", type=int, default=3000)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--types", default="", help="reader stage only: comma-separated type names to top up")
+    parser.add_argument("--keep-builder-check", action="store_true", help="finish stage: keep the checked builder's 100")
+    parser.add_argument("--no-answers", action="store_true", help="finish stage: leave the Hinglish answers out")
     parser.add_argument("--fields", default="", help="answers stage only: ask only these fields (date,time,amount)")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)

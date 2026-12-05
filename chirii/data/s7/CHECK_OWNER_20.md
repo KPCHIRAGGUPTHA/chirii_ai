@@ -1,179 +1,143 @@
-# S7 data: 20 examples for the owner to check (5 Dec)
+# S7 data: 20 examples for the owner to check, round 2 (5 Dec)
 
-Picked the same stratified way as the builder's 100, from different examples: 2 from each family (repeats, changes, money, events, dated items and notes, code-template sentences, and Hinglish answers to when / what time / how much), plus 2 more in proportion. For each one: is the target right for the sentence (reader), or is the answer right and complete for the question from the facts given (answers)? Write ok or what is wrong.
+From the data that would be trained now (reader + replay; no Hinglish answers this round), drawn the same stratified way: at least 2 from each family. None is in the builder's round-2 100 or in either round-1 sample. For each: is the target right for the sentence? Write ok or what is wrong.
 
-## 1. money (owe_by_me, id r347)
+## 1. money (keep_ready, hi, id r214)
 
-- Said on: 2028-04-13
-- Sentence: I must pay Nisha Iyer Rs 2,150 by 9th May.
-- Target: `{"kind": "bill", "date": "2028-05-09", "amount": 2150}`
+- Said on: 2028-03-31
+- Sentence: 2nd April se tailor ki charges pickup mein 2.7k dena hai.
+- Target: `{"kind": "bill", "date": "2028-04-02", "amount": 2700}`
 - Your verdict: 
 
-## 2. change (earlier sentence of a change, id r1045e)
-
-- Said on: 2027-01-26
-- Sentence: Blood test at the lab on 22nd February at 2:30 pm.
-- Target: `{"kind": "appointment", "date": "2027-02-22", "time": "14:30"}`
-- Your verdict: 
-
-## 3. answer: how much (asked about: bill, id a4585)
-
-- Today: Monday 20 September 2027.
-- Memory facts given to the model:
-
-```
-1. [Bill] You said: "Exam fee 35.4k due 4th October." | Current details: due Monday 4 October 2027; amount ₹37,800
-```
-
-- Question: Kitna exam fee kitne paise hoga?
-- Answer: Exam fee will be ₹37,800.
-- Your verdict: 
-
-## 4. repeat (repeat_weekday_range, id r3774)
-
-- Said on: 2028-12-30
-- Sentence: Tuition every Mon-Fri at 3 pm.
-- Target: `{"kind": "routine", "time": "15:00", "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]}`
-- Your verdict: 
-
-## 5. answer: how much (asked about: bill, id a3919)
-
-- Today: Saturday 28 July 2029.
-- Memory facts given to the model:
-
-```
-1. [Bill] You said: "Mess fee Rs. 4300 due 7 August." | Current details: due Tuesday 7 August 2029; amount ₹4,300
-```
-
-- Question: kitna money mess fee pe due hai-kitne paise
-- Answer: ₹4,300
-- Your verdict: 
-
-## 6. money (receivable, id r1477)
-
-- Said on: 2026-10-07
-- Sentence: I will receive a refund of ₹11,000 from the bank by October 13.
-- Target: `{"kind": "receivable", "date": "2026-10-13", "amount": 11000}`
-- Your verdict: 
-
-## 7. event (appointment, id r2825)
-
-- Said on: 2026-02-02
-- Sentence: Parents have to attend at passport office on February 24 at 4:15 pm.
-- Target: `{"kind": "appointment", "date": "2026-02-24", "time": "16:15"}`
-- Your verdict: 
-
-## 8. template (template: income, id tinc42)
+## 2. template (template: repeat_monthly, in, id trep50)
 
 - Said on: 2029-07-05
-- Sentence: FD interest money 3k comes on the 28th of each month.
-- Target: `{"kind": "income", "amount": 3000, "day_of_month": 28}`
+- Sentence: Remember: school van fee Rs 2,350 on the 25th of each month.
+- Target: `{"kind": "bill", "amount": 2350, "day_of_month": 25}`
 - Your verdict: 
 
-## 9. answer: what time (asked about: routine, id a2785)
+## 3. repeat (repeat_daily, in, id r1895)
 
-- Today: Wednesday 11 April 2029.
-- Memory facts given to the model:
-
-```
-1. [Routine] You said: "Music class every Monday, Wednesday and Sunday at 2 pm." | Current details: every Monday and Wednesday and Sunday; at 2:00 pm
-```
-
-- Question: kitne baje music class hoga?
-- Answer: Music class hoga 2:00 pm.
+- Said on: 2027-08-04
+- Sentence: iron tablet daily at 2:30 pm and 5:30 pm.
+- Target: `{"kind": "medicine", "time": "14:30", "extra_times": ["17:30"], "every_day": true}`
 - Your verdict: 
 
-## 10. dated or note (dated_important_date, id r1960)
+## 4. event (deadline, in, id r1850)
 
-- Said on: 2026-03-29
-- Sentence: Nandini's birthday is on 25 May.
-- Target: `{"kind": "important_date", "date": "2026-05-25"}`
+- Said on: 2028-10-30
+- Sentence: Must apply for the leave by Nov 21 at 5:15 pm.
+- Target: `{"kind": "task", "date": "2028-11-21", "time": "17:15"}`
 - Your verdict: 
 
-## 11. template (template: repeat_monthly, id trep176)
+## 5. dated or note (dated_exam, in, id r2953)
 
-- Said on: 2029-10-18
-- Sentence: pay school van fee ₹3400 on the 25th of every month
-- Target: `{"kind": "bill", "amount": 3400, "day_of_month": 25}`
+- Said on: 2027-04-07
+- Sentence: Semester exam on 16 Apr.
+- Target: `{"kind": "exam", "date": "2027-04-16"}`
 - Your verdict: 
 
-## 12. repeat (repeat_daily, id r3381)
+## 6. change (earlier sentence of a change, in, id r2105e)
 
-- Said on: 2029-05-29
-- Sentence: Iron tablet har din 8:30 pm se lekar din ki baat karna hai.
-- Target: `{"kind": "medicine", "time": "20:30", "every_day": true}`
+- Said on: 2027-01-17
+- Sentence: I have a dentist appointment on 16 February at 3:30 pm.
+- Target: `{"kind": "appointment", "date": "2027-02-16", "time": "15:30"}`
 - Your verdict: 
 
-## 13. event (deadline, id r2267)
+## 7. event (appointment, in, id r864)
 
-- Said on: 2027-11-13
-- Sentence: I must pay the advance for the hall by 27 November at 9 pm.
-- Target: `{"kind": "task", "date": "2027-11-27", "time": "21:00"}`
+- Said on: 2029-02-19
+- Sentence: Eye check-up on March 29 at 6:30 am, parents must attend.
+- Target: `{"kind": "appointment", "date": "2029-03-29", "time": "06:30"}`
 - Your verdict: 
 
-## 14. change (earlier sentence of a change, id r3075e)
+## 8. change (update_instead, in, id r2987)
 
-- Said on: 2029-09-26
-- Sentence: I have a team call on 10th October at 6 am.
-- Target: `{"kind": "appointment", "date": "2029-10-10", "time": "06:00"}`
+- Said on: 2026-02-21
+- Sentence: The plumber visit is now on Mar 11 instead, same time.
+- Target: `{"kind": "update", "date": "2026-03-11", "action": "moved"}`
 - Your verdict: 
 
-## 15. dated or note (dated_travel, id r3298)
+## 9. repeat (repeat_daily, hi, id r56)
 
-- Said on: 2027-05-22
-- Sentence: Train to Chennai on Aug 25.
-- Target: `{"kind": "travel", "date": "2027-08-25"}`
+- Said on: 2026-07-17
+- Sentence: Vitamin D3 roz 1:15 pm aur 9:45 pm lene hain.
+- Target: `{"kind": "medicine", "time": "13:15", "extra_times": ["21:45"], "every_day": true}`
 - Your verdict: 
 
-## 16. answer: what time (asked about: routine, id a1794)
+## 10. repeat (repeat_weekdays, en, id r3842)
 
-- Today: Tuesday 27 February 2029.
-- Memory facts given to the model:
-
-```
-1. [Routine] You said: "Every Monday to Saturday 12:30 pm gym karna hai." | Current details: every Monday and Tuesday and Wednesday and Thursday and Friday and Saturday; at 12:30 pm
-```
-
-- Question: Gym karna hai kitne baje?
-- Answer: Gym karna hai kitne baje? 12:30 pm.
+- Said on: 2029-05-25
+- Sentence: I attend yoga class every Wednesday and Friday at 12 pm.
+- Target: `{"kind": "routine", "time": "12:00", "weekdays": ["Wednesday", "Friday"]}`
 - Your verdict: 
 
-## 17. change (update_moved_date, id r448)
+## 11. money (receivable, in, id r1699)
 
-- Said on: 2028-06-16
-- Sentence: The milk bill is now on 13 Jul (postponed).
-- Target: `{"kind": "update", "date": "2028-07-13", "action": "moved"}`
+- Said on: 2027-12-07
+- Sentence: Pradeep Iyer will return Rs 9,800 on Dec 27.
+- Target: `{"kind": "receivable", "date": "2027-12-27", "amount": 9800}`
 - Your verdict: 
 
-## 18. answer: when (asked about: travel, id a2941)
+## 12. change (update_done, in, id r4127)
 
-- Today: Monday 31 January 2028.
-- Memory facts given to the model:
-
-```
-1. [Travel] You said: "I have a bus to Pune on 13th Apr." | Current details: on Thursday 13 April 2028
-```
-
-- Question: Ise kis tarike pe 13th Apr kab tak baat thi?
-- Answer: You said you had a bus to Pune on Thursday 13 April 2028.
+- Said on: 2027-07-31
+- Sentence: The electrician visit is done, bill paid.
+- Target: `{"kind": "update", "action": "done"}`
 - Your verdict: 
 
-## 19. answer: when (asked about: important_date, id a2835)
+## 13. change (update_done, en, id r2345)
 
-- Today: Tuesday 4 December 2029.
-- Memory facts given to the model:
-
-```
-1. [Important date] You said: "Aunt and uncle visiting from 12 to 15 December." | Current details: on Wednesday 12 December 2029 to Saturday 15 December 2029
-```
-
-- Question: Aunt and uncle visiting kab, kis din, kab tak?
-- Answer: Aunt and uncle are visiting on Wednesday 12 December 2029 to Saturday 15 December 2029.
+- Said on: 2027-12-12
+- Sentence: My car service is completed today.
+- Target: `{"kind": "update", "action": "done"}`
 - Your verdict: 
 
-## 20. change (update_instead, id r2138)
+## 14. change (earlier sentence of a change, in, id r318e)
 
-- Said on: 2027-08-28
-- Sentence: The doctor visit is now on 1st September, instead of the earlier date.
-- Target: `{"kind": "update", "date": "2027-09-01", "action": "moved"}`
+- Said on: 2026-07-27
+- Sentence: I need to take the baby for vaccination on September 2 at 9:45 am.
+- Target: `{"kind": "appointment", "date": "2026-09-02", "time": "09:45"}`
+- Your verdict: 
+
+## 15. event (someone_comes, en, id r1233)
+
+- Said on: 2028-02-16
+- Sentence: The courier comes to the house on 20th Mar at 4 pm.
+- Target: `{"kind": "appointment", "date": "2028-03-20", "time": "16:00"}`
+- Your verdict: 
+
+## 16. change (update_changed_amount, in, id r506)
+
+- Said on: 2028-06-17
+- Sentence: The gas cylinder amount was corrected to Rs 1,650, same due date.
+- Target: `{"kind": "update", "amount": 1650, "action": "changed"}`
+- Your verdict: 
+
+## 17. change (update_part_paid, en, id r1298)
+
+- Said on: 2027-10-26
+- Sentence: Paid ₹12200 of the Mahalaxmi Wholesale today, the rest later.
+- Target: `{"kind": "update", "amount": 12200, "action": "part_paid"}`
+- Your verdict: 
+
+## 18. template (template: income, en, id tinc70)
+
+- Said on: 2028-03-06
+- Sentence: I receive Rs 32,000 as consulting fee on the 1st of each month.
+- Target: `{"kind": "income", "amount": 32000, "day_of_month": 1}`
+- Your verdict: 
+
+## 19. dated or note (dated_important_date, en, id r153)
+
+- Said on: 2028-03-04
+- Sentence: Mohan's birthday is on 8th May.
+- Target: `{"kind": "important_date", "date": "2028-05-08"}`
+- Your verdict: 
+
+## 20. repeat (range, en, id r653)
+
+- Said on: 2029-01-20
+- Sentence: I will be on an offsite from 24 to 31 January.
+- Target: `{"kind": "appointment", "date": "2029-01-24", "end_date": "2029-01-31"}`
 - Your verdict: 

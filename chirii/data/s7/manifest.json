@@ -1,68 +1,84 @@
 {
-  "built": "2026-12-05T19:51:48",
+  "built": "2026-12-05T21:04:58",
   "seed": 20261204,
   "eval_texts_checked": 2550,
   "contaminated_dropped": 0,
-  "train": 5776,
-  "val": 303,
+  "train": 4699,
+  "val": 247,
   "by_stage": {
-    "answers": 964,
-    "reader": 4115,
+    "reader": 3946,
     "replay": 1000
   },
   "by_type": {
     "appointment": 136,
     "dated_exam": 38,
-    "dated_important_date": 47,
+    "dated_important_date": 44,
     "dated_shift": 11,
     "dated_travel": 58,
     "deadline": 264,
-    "hinglish_answer": 964,
     "income": 136,
     "keep_ready": 133,
     "note": 60,
     "owe_by_me": 94,
-    "plain_appointment": 449,
+    "plain_appointment": 447,
     "plain_bill": 435,
-    "range": 198,
+    "range": 172,
     "receivable": 208,
-    "repeat_daily": 362,
+    "repeat_daily": 280,
     "repeat_monthly": 224,
-    "repeat_weekday_range": 193,
-    "repeat_weekdays": 206,
+    "repeat_weekday_range": 168,
+    "repeat_weekdays": 177,
     "replay": 1000,
     "someone_comes": 148,
     "update_cancelled": 126,
     "update_changed_amount": 37,
     "update_done": 137,
-    "update_instead": 130,
+    "update_instead": 128,
     "update_moved_date": 152,
     "update_moved_time": 63,
     "update_paid": 34,
     "update_part_paid": 36
   },
   "by_lang": {
-    "en": 3030,
-    "hi": 1495,
-    "in": 1554
+    "en": 2942,
+    "hi": 518,
+    "in": 1486
   },
   "by_source": {
-    "model": 5784,
-    "template": 295
+    "model": 4650,
+    "template": 296
   },
   "template_by_type": {
-    "income": 125,
+    "income": 126,
     "repeat_monthly": 170
   },
-  "balanced_dropped": 372,
+  "balanced_dropped": 66,
   "known_gaps": [
-    "Hinglish answers by item kind asked about: appointment 90 of 214",
-    "Hinglish answers by item kind asked about: income 6 of 34"
+    "Hinglish answers by question type: what time 0 of 333",
+    "Hinglish answers by question type: when 0 of 333",
+    "Hinglish answers by question type: how much 0 of 333",
+    "Hinglish answers by item kind asked about: bill 0 of 276",
+    "Hinglish answers by item kind asked about: appointment 0 of 214",
+    "Hinglish answers by item kind asked about: routine 0 of 164",
+    "Hinglish answers by item kind asked about: receivable 0 of 81",
+    "Hinglish answers by item kind asked about: task 0 of 79",
+    "Hinglish answers by item kind asked about: medicine 0 of 62",
+    "Hinglish answers by item kind asked about: important_date 0 of 38",
+    "Hinglish answers by item kind asked about: income 0 of 34",
+    "Hinglish answers by item kind asked about: exam 0 of 24",
+    "Hinglish answers by item kind asked about: travel 0 of 15",
+    "Hinglish answers by item kind asked about: shift 0 of 13"
   ],
+  "rework": {
+    "verifier_dropped": 163,
+    "fluency_checked": 364,
+    "fluency_dropped": 5,
+    "answers": "left out this round"
+  },
   "reader_attempts": 5246,
   "answer_attempts": 5136,
   "sha256": {
-    "train.jsonl": "33f9eb93c2670ee522f037461baa28a0fba4ce20a625422088c576e7b9586244",
-    "val.jsonl": "7a5687f29d9c3c67ea78b04014bbc24b0695a33f3673247399d1e722e4f2aaa2"
+    "train.jsonl": "f9985e83cda9e4724f7a17483c1d06f1dfbf6c3a8887c029979003cf1a57873a",
+    "val.jsonl": "e8a95fa1f5741e3d1efde16206d4ba5759a08082f8d33ce1ff863012f5ea98a0"
   }
 }

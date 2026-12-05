@@ -357,7 +357,11 @@ TYPES: List[Tuple[str, Callable, int]] = [   # name, builder, weight (out of 100
 ]
 
 
-def sample(rng: random.Random) -> Sample:
-    name, build, _ = rng.choices(TYPES, weights=[w for _, _, w in TYPES])[0]
+def sample(rng: random.Random, only: Optional[List[str]] = None) -> Sample:
+    """One sample; `only` limits the draw to these type names (a top-up of types the verifier had under-kept)."""
+    pool = [t for t in TYPES if only is None or t[0] in only]
+    if not pool:
+        raise ValueError(f"no such types: {only}")
+    name, build, _ = rng.choices(pool, weights=[w for _, _, w in pool])[0]
     lang = rng.choices(["en", "in", "hi"], weights=[45, 35, 20])[0]
     return build(rng, lang, said_on_day(rng))

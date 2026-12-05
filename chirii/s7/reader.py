@@ -85,6 +85,10 @@ def target(item: Dict[str, Any]) -> str:
     return json.dumps({k: full[k] for k in FIELDS}, ensure_ascii=False)
 
 
+# No minimum/maximum on the integers: tried 5 Dec, and with llama.cpp b12359 a bounded integer made the 7B pad every
+# amount out towards the bound (1350 -> 13500000), far worse than the unbounded run-on it was meant to stop (about 5%
+# of read-backs, e.g. "Rs 700" -> 7000000000000000; those sentences are dropped, which is safe). The S7 app reader
+# must check amounts against the sentence in code for the same reason.
 def schema() -> Dict[str, Any]:
     """The JSON schema llama-server constrains the reply to (values are checked against the sentence afterwards)."""
     nullable = lambda t: {"anyOf": [{"type": t}, {"type": "null"}]}

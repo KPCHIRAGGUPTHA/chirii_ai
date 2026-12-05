@@ -1068,3 +1068,52 @@ the model saw. The answer carries their ids (`Answer.given`).
   the tag.
 
 **Tag:** `s6c-final`. No score: the next measurement is a fresh set.
+
+## S7 – training data built and checked (4–5 December 2026; nothing trained)
+
+**Build.** Overnight on the laptop CPU (4 Dec 21:27 to 5 Dec 13:18): the 7B (Q4_K_M) wrote the reader sentences and the
+Hinglish questions and answers; plain Qwen 1.5B wrote the replay answers. Code fixed every value; the verifier and the
+selective 7B read-back checked every sentence. Contamination check against 2,550 evaluation texts (every set, X1 and
+Q1 included): **0 flagged**.
+
+**Problems found in the build output, and what was done (5 Dec):**
+
+| Problem | Cause | Done |
+| :--- | :--- | :--- |
+| 0 income and 4 monthly sentences kept | Verifier bug: "every **mon**th" matched as "every Monday" ("says weekly") | Fixed (`mon(?!th)`), with tests |
+| Money sentences often dropped by the read-back | The 7B runs amounts on into huge numbers under the JSON grammar (1350 → 13500000…) | Not fixable here: bounded integers and string amounts made it worse (tried 5 Dec, reverted). The verifier keeps rejecting wrong amounts, which is safe (owner, 5 Dec). The S7 app reader must check amounts in code for the same reason |
+| Monthly and income still short after a 7B top-up (keep rate 4–12%) | Same read-back run-on | Top-up stopped. **Monthly and income written from code templates instead** (owner, 5 Dec): 33–34 phrasings each, English and Hinglish, every amount format; same verifier, no 7B read-back; 200 monthly and 150 income, all distinct; marked `template`, cut first when over a cap, at most 10% of the reader sentences (295 kept) |
+| Kept answers were 67% "what time", 7% "how much" | The answers stage set "today" after the latest of random sentences from 2026–2029, so 1,653 attempts asked about a date long past | Fixed (today is just after the item was said; the other sentences are from the 120 days before); "how much" top-up of 267 |
+| Attempts per hour in the log was inflated | Counted earlier runs' attempts | Fixed |
+
+Of the answers that reached the 7B, 82% passed the marker in the first run and 80% in the top-up; the low overall keep
+rate (28%) was the "already past" bug, not the model.
+
+**Rebalancing (owner, 5 Dec):** targets are the committed sampler's own shares (100,000 draws, no model) times the
+plan's sizes; one third each for when / what time / how much. Groups above 1.5x their target were cut at random (372
+examples, mostly "what time" answers about routines and medicines); nothing was generated for groups below half.
+Tables: `chirii/data/s7/DATA_TABLES.md`.
+
+**Final data:** 5,776 train + 303 validation = 6,079 examples: 4,115 reader (3,400 main sentences, of them 295
+code-template, plus 715 earlier sentences that changes refer to), 964 Hinglish answers, 1,000 replay. Hinglish is 12%
+of the reader sentences (target 20%, 0.70x). **Known gaps (below half their target):** answers about appointments
+(90 of 214) and about income (6 of 34).
+
+**Builder's check: stratified 100** (at least 2 from each of 33 groups; `chirii/data/s7/CHECK_BUILDER_100.md`):
+
+| Part | Checked | Errors |
+| :--- | ---: | ---: |
+| Reader sentences (7B) | 77 | 0 |
+| Template sentences | 5 | 0 |
+| Hinglish answers | 18 | **5 (28%)** |
+| **Overall** | **100** | **5 (5.0%)** |
+
+Overall it is at the 5% limit, but the answers alone are far above it. The 5 answer errors: twice the second time of a
+medicine or routine is left out (the app's "Current details" line shows only the first time, and the marker asks only
+for it); once a time is taken from a different fact; twice garbled Hindi ("1 kaal tak", "aankhon se"). Four more
+answers are right but follow a garbled question. **Not fixed: for the owner's decision before training.** Proposed:
+the answer check requires every time of the asked item and rejects a value that belongs to another fact; the app's
+"Current details" shows all times; and either a garbled-text check or dropping the answers part from this round.
+
+**Owner's 20:** `chirii/data/s7/CHECK_OWNER_20.md` (2 from each family, none in the builder's 100). Nothing is
+trained before the owner has checked them.

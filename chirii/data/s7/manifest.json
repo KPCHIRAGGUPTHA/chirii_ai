@@ -1,0 +1,68 @@
+{
+  "built": "2026-12-05T19:51:48",
+  "seed": 20261204,
+  "eval_texts_checked": 2550,
+  "contaminated_dropped": 0,
+  "train": 5776,
+  "val": 303,
+  "by_stage": {
+    "answers": 964,
+    "reader": 4115,
+    "replay": 1000
+  },
+  "by_type": {
+    "appointment": 136,
+    "dated_exam": 38,
+    "dated_important_date": 47,
+    "dated_shift": 11,
+    "dated_travel": 58,
+    "deadline": 264,
+    "hinglish_answer": 964,
+    "income": 136,
+    "keep_ready": 133,
+    "note": 60,
+    "owe_by_me": 94,
+    "plain_appointment": 449,
+    "plain_bill": 435,
+    "range": 198,
+    "receivable": 208,
+    "repeat_daily": 362,
+    "repeat_monthly": 224,
+    "repeat_weekday_range": 193,
+    "repeat_weekdays": 206,
+    "replay": 1000,
+    "someone_comes": 148,
+    "update_cancelled": 126,
+    "update_changed_amount": 37,
+    "update_done": 137,
+    "update_instead": 130,
+    "update_moved_date": 152,
+    "update_moved_time": 63,
+    "update_paid": 34,
+    "update_part_paid": 36
+  },
+  "by_lang": {
+    "en": 3030,
+    "hi": 1495,
+    "in": 1554
+  },
+  "by_source": {
+    "model": 5784,
+    "template": 295
+  },
+  "template_by_type": {
+    "income": 125,
+    "repeat_monthly": 170
+  },
+  "balanced_dropped": 372,
+  "known_gaps": [
+    "Hinglish answers by item kind asked about: appointment 90 of 214",
+    "Hinglish answers by item kind asked about: income 6 of 34"
+  ],
+  "reader_attempts": 5246,
+  "answer_attempts": 5136,
+  "sha256": {
+    "train.jsonl": "33f9eb93c2670ee522f037461baa28a0fba4ce20a625422088c576e7b9586244",
+    "val.jsonl": "7a5687f29d9c3c67ea78b04014bbc24b0695a33f3673247399d1e722e4f2aaa2"
+  }
+}

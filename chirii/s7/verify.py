@@ -22,7 +22,8 @@ MONTH_DATE = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s+{MONTH}\b|\b{MONTH}\s+\
 kind_of = lambda item: item.get("kind")
 WEEKDAY_WORD = re.compile(r"\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day)?s?\b", re.I)
 DAILY = re.compile(r"\b(every ?day|daily|every (morning|night|evening)|roz|rozana|har din|har roz|each day)\b", re.I)
-EVERY_WEEKDAY = re.compile(r"\b(every|har)\s+(mon|tue|wed|thu|fri|sat|sun|week)", re.I)
+# "mon" must not be the start of "month" (bug found 5 Dec: every monthly sentence was rejected as weekly)
+EVERY_WEEKDAY = re.compile(r"\b(every|har)\s+(mon(?!th)|tue|wed|thu|fri|sat|sun|week)", re.I)
 OWED_TO_ME = re.compile(r"\bowes? me\b|\bwill (return|pay back|give back)\b.*\b(me|mujhe)\b|\bmujhe\b.*\b(lena|milne|wapas)\b|"
                         r"\brefund\b|\breturn(ing)? (it|the money|my)\b", re.I)
 I_OWE = re.compile(r"\bi owe\b|\bi (have to|need to|must) (pay|return|give)\b|\bmujhe\b.*\b(dena|dene|lautana|wapas karna)\b|"

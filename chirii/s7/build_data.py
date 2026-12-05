@@ -20,6 +20,7 @@ Stages (run in this order; the 7B writer serves stages 1-3, plain Qwen 1.5B serv
 """
 
 import argparse
+import collections
 import os
 import hashlib
 import json
@@ -32,7 +33,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from chirii.app.config import REPO_ROOT
 from chirii.app.llm.client import LLMReply
@@ -41,6 +42,7 @@ from chirii.app.memory.extract import Item
 from chirii.app.memory.store import MemoryStore
 from chirii.s7 import reader
 from chirii.s7.sampler import Sample, sample
+from chirii.s7 import balance
 from chirii.s7.verify import problems
 from chirii.s7.writer import Writer
 
@@ -117,9 +119,9 @@ def read_back_problems(writer: Writer, s: Sample, text: str) -> List[str]:
     return [f"read-back {k}: {read[k]!r} != {want[k]!r}" for k in fields if read[k] != want[k]]
 
 
-def reader_attempt(i: int, writer: Writer, root: Path) -> Dict[str, Any]:
+def reader_attempt(i: int, writer: Writer, root: Path, only: Optional[List[str]] = None) -> Dict[str, Any]:
     rng = random.Random(SEED * 1000 + i)
-    s = sample(rng)
+    s = sample(rng, only)
     record: Dict[str, Any] = {"i": i, "type": s.type_name, "lang": s.lang, "said_on": s.said_on.isoformat(), "item": s.item}
     try:
         text = writer.sentence(s)
@@ -140,11 +142,12 @@ def reader_attempt(i: int, writer: Writer, root: Path) -> Dict[str, Any]:
 
 def stage_reader(args) -> None:
     done = {r["i"] for r in rows("reader_attempts.jsonl")}
-    kept = sum(1 for r in rows("reader_attempts.jsonl") if r["kept"])
+    only = args.types.split(",") if args.types else None      # a top-up: count and draw only these types
+    kept = sum(1 for r in rows("reader_attempts.jsonl") if r["kept"] and (only is None or r["type"] in only))
     writer = Writer(args.url, args.model)
     root = Path(tempfile.mkdtemp(prefix="s7-link-"))
-    log(f"reader: resuming with {kept} kept of {len(done)} attempts; target {args.target}")
-    i, started = 0, time.time()
+    log(f"reader: resuming with {kept} kept of {len(done)} attempts; target {args.target}" + (f" for {only}" if only else ""))
+    i, started, before = 0, time.time(), len(done)
     try:
         with ThreadPoolExecutor(args.workers) as pool:
             while kept < args.target:
@@ -153,11 +156,11 @@ def stage_reader(args) -> None:
                     if i not in done:
                         batch.append(i)
                     i += 1
-                for record in pool.map(lambda k: reader_attempt(k, writer, root), batch):
+                for record in pool.map(lambda k: reader_attempt(k, writer, root, only), batch):
                     append("reader_attempts.jsonl", record)
-                    kept += record["kept"]
+                    kept += bool(record["kept"] and (only is None or record["type"] in only))
                     done.add(record["i"])
-                rate = len(done) / max(1, time.time() - started) * 3600
+                rate = (len(done) - before) / max(1, time.time() - started) * 3600   # this run only (fixed 5 Dec)
                 log(f"reader: {kept}/{args.target} kept, {len(done)} attempts ({rate:.0f} attempts/hour this run)")
     finally:
         shutil.rmtree(root, ignore_errors=True)
@@ -165,15 +168,22 @@ def stage_reader(args) -> None:
 
 def reader_examples() -> List[Dict[str, Any]]:
     out = []
+    for r in rows("template_attempts.jsonl"):           # code-written monthly bills and income (owner, 5 Dec)
+        if r["kept"]:
+            out.append({"id": f"t{r['type'][:3]}{r['i']}", "stage": "reader", "source": "template", "type": r["type"],
+                        "kind": r["item"]["kind"], "lang": r["lang"], "text": r["said"], "said_on": r["said_on"],
+                        "item": r["item"], "messages": example(r["said"], date.fromisoformat(r["said_on"]), r["item"])})
     for r in rows("reader_attempts.jsonl"):
         if not r["kept"]:
             continue
-        out.append({"id": f"r{r['i']}", "stage": "reader", "type": r["type"], "lang": r["lang"], "text": r["said"],
+        out.append({"id": f"r{r['i']}", "stage": "reader", "type": r["type"], "kind": r["item"]["kind"], "lang": r["lang"],
+                    "text": r["said"], "said_on": r["said_on"], "item": r["item"],
                     "messages": example(r["said"], date.fromisoformat(r["said_on"]), r["item"])})
         if r.get("earlier"):
             e = r["earlier"]
-            out.append({"id": f"r{r['i']}e", "stage": "reader", "type": "plain_" + e["item"]["kind"], "lang": r["lang"],
-                        "text": e["said"], "messages": example(e["said"], date.fromisoformat(e["said_on"]), e["item"])})
+            out.append({"id": f"r{r['i']}e", "stage": "reader", "type": "plain_" + e["item"]["kind"], "kind": e["item"]["kind"],
+                        "parent": f"r{r['i']}", "lang": r["lang"], "text": e["said"], "said_on": e["said_on"],
+                        "item": e["item"], "messages": example(e["said"], date.fromisoformat(e["said_on"]), e["item"])})
     return out
 
 
@@ -208,7 +218,12 @@ def task_item(target: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def answer_attempt(i: int, writer: Writer, pool_rows: List[Dict[str, Any]], root: Path) -> Dict[str, Any]:
+def said_days(r: Dict[str, Any]) -> List[date]:
+    return [date.fromisoformat(r["said_on"])] + ([date.fromisoformat(r["earlier"]["said_on"])] if r.get("earlier") else [])
+
+
+def answer_attempt(i: int, writer: Writer, pool_rows: List[Dict[str, Any]], root: Path,
+                   only_fields: Optional[List[str]] = None) -> Dict[str, Any]:
     from chirii.app.assistant import Assistant
     from chirii.eval.scoring import score_task
     rng = random.Random(SEED * 7000 + i)
@@ -219,7 +234,14 @@ def answer_attempt(i: int, writer: Writer, pool_rows: List[Dict[str, Any]], root
         # a full payment, a cancellation or a done task, where "how much" or "when" would be ambiguous)
         target = rng.choice([r for r in pool_rows if any(r["item"].get(k) is not None for k in ("date", "time", "amount"))
                              and r["item"].get("action") in (None, "moved", "changed")])
-        others = rng.sample([r for r in pool_rows if r is not target], rng.randrange(3, 8))
+        # today is just after the target was said, and the other sentences were said in the 120 days before it (fixed
+        # 5 Dec: today was after the latest of random sentences from 2026-2029, so 1,653 of 3,560 attempts asked about
+        # a date long past and the kept answers were 67% "what time")
+        today = max(said_days(target)) + timedelta(days=rng.randrange(0, 3))
+        near = [r for r in pool_rows if r is not target and all(today - timedelta(days=120) <= d <= today for d in said_days(r))]
+        if len(near) < 3:
+            return {**record, "problems": ["too few other sentences near that day"]}
+        others = rng.sample(near, min(len(near), rng.randrange(3, 8)))
         entries = []
         for r in others + [target]:
             if r.get("earlier"):
@@ -227,9 +249,11 @@ def answer_attempt(i: int, writer: Writer, pool_rows: List[Dict[str, Any]], root
             entries.append((r["said"], date.fromisoformat(r["said_on"]), r["item"]))
         entries.sort(key=lambda e: e[1])
         asked_item = target["item"] if target["item"]["kind"] != "update" else {**target["earlier"]["item"], **{k: v for k, v in target["item"].items() if v is not None and k not in ("kind", "action")}}
-        fields = [k for k in ("date", "time", "amount") if asked_item.get(k) is not None]
+        fields = [k for k in ("date", "time", "amount") if asked_item.get(k) is not None and (not only_fields or k in only_fields)]
+        if not fields:
+            return {**record, "problems": ["no field of the asked kind"]}
         field = rng.choice(fields)
-        today = max(e[1] for e in entries) + timedelta(days=rng.randrange(0, 3))
+        record["field"], record["asked_kind"] = field, asked_item["kind"]
         if asked_item.get("date") and date.fromisoformat(asked_item["date"]) < today:
             return {**record, "problems": ["the item is already past"]}
         about = target["earlier"]["said"] if target.get("earlier") else target["said"]
@@ -271,10 +295,11 @@ def stage_answers(args) -> None:
     if len(pool_rows) < 200:
         sys.exit("answers: run the reader stage first (need at least 200 kept sentences)")
     done = {r["i"] for r in rows("answer_attempts.jsonl")}
-    kept = sum(1 for r in rows("answer_attempts.jsonl") if r["kept"])
+    only = args.fields.split(",") if args.fields else None    # a top-up: ask only these fields, and count only them
+    kept = sum(1 for r in rows("answer_attempts.jsonl") if r["kept"] and (only is None or r.get("field") in only))
     writer = Writer(args.url, args.model)
     root = Path(tempfile.mkdtemp(prefix="s7-ans-"))
-    log(f"answers: resuming with {kept} kept of {len(done)} attempts; target {args.target}")
+    log(f"answers: resuming with {kept} kept of {len(done)} attempts; target {args.target}" + (f" for {only}" if only else ""))
     i = 0
     try:
         with ThreadPoolExecutor(args.workers) as pool:
@@ -284,9 +309,9 @@ def stage_answers(args) -> None:
                     if i not in done:
                         batch.append(i)
                     i += 1
-                for record in pool.map(lambda k: answer_attempt(k, writer, pool_rows, root), batch):
+                for record in pool.map(lambda k: answer_attempt(k, writer, pool_rows, root, only), batch):
                     append("answer_attempts.jsonl", record)
-                    kept += record["kept"]
+                    kept += bool(record["kept"] and (only is None or record.get("field") in only))
                     done.add(record["i"])
                 log(f"answers: {kept}/{args.target} kept, {len(done)} attempts")
     finally:
@@ -402,14 +427,78 @@ def eval_texts() -> List[Dict[str, str]]:
     return texts
 
 
+# ---------------------------------------------------------------- rebalancing (owner, 5 Dec)
+
+FIRST_READER_ATTEMPTS = 4184      # the reader stage's attempts before the answers stage first ran (5 Dec build)
+
+
+def first_run_choice(i: int, pool_rows: List[Dict[str, Any]]) -> Tuple[str, str]:
+    """The asked field and item kind of an answer attempt from the first answers run, which did not record them:
+    replays that run's seeded choices (its pool was every kept reader row before the top-up)."""
+    rng = random.Random(SEED * 7000 + i)
+    target = rng.choice([r for r in pool_rows if any(r["item"].get(k) is not None for k in ("date", "time", "amount"))
+                         and r["item"].get("action") in (None, "moved", "changed")])
+    rng.sample([r for r in pool_rows if r is not target], rng.randrange(3, 8))
+    kind, fields = balance.askable(target["item"], target["earlier"]["item"] if target.get("earlier") else None)
+    return rng.choice(fields), kind
+
+
+def rebalance(examples: List[Dict[str, Any]]):
+    """Downsample groups above 1.5x their target share; return (kept, cut, tables markdown, gaps)."""
+    t = balance.targets()
+    rng = random.Random(SEED + 3)
+    before = list(examples)
+    primary = lambda e: e["type"] if e["stage"] == "reader" and not e.get("parent") else None
+    kept, cut1 = balance.downsample(examples, primary, t["type"], balance.READER_SIZE, rng, drop_with=lambda e: e.get("parent"))
+    field = lambda e: e.get("field") if e["stage"] == "answers" else None
+    kept, cut2 = balance.downsample(kept, field, t["field"], balance.ANSWER_SIZE, rng)
+    asked = lambda e: e.get("asked_kind") if e["stage"] == "answers" else None
+    kept, cut3 = balance.downsample(kept, asked, t["asked_kind"], balance.ANSWER_SIZE, rng)
+    kept, cut_t = balance.cap_templates(kept, rng)
+    cut1 += cut_t
+    reader_lang = lambda e: e["lang"] if primary(e) else None
+    kept, cut4 = balance.downsample(kept, reader_lang, t["lang"], balance.READER_SIZE, rng, drop_with=lambda e: e.get("parent"))
+    parts, gaps = [], []
+    kind = lambda e: e["kind"] if primary(e) else None
+    repeat = lambda e: e["type"] if primary(e) in balance.REPEATS else None
+    action = lambda e: e["type"][len("update_"):] if (primary(e) or "").startswith("update_") else None
+    rep_share = {k: v for k, v in t["type"].items() if k in balance.REPEATS}
+    act_share = {k[len("update_"):]: v for k, v in t["type"].items() if k.startswith("update_")}
+    for title, key, share, size, names in (
+            ("Reader examples by type", primary, t["type"], balance.READER_SIZE, None),
+            ("Reader examples by item kind", kind, t["kind"], balance.READER_SIZE, None),
+            ("Reader examples by repeat kind", repeat, rep_share, balance.READER_SIZE, balance.REPEATS),
+            ("Reader examples by change action", action, act_share, balance.READER_SIZE, None),
+            ("Reader examples by language (hi = Hinglish)", reader_lang, t["lang"], balance.READER_SIZE, None),
+            ("Hinglish answers by question type", field, t["field"], balance.ANSWER_SIZE, balance.FIELDS),
+            ("Hinglish answers by item kind asked about", asked, t["asked_kind"], balance.ANSWER_SIZE, None)):
+        text, g = balance.table(title, before, kept, key, share, size, names)
+        parts.append(text)
+        gaps += g
+    earlier = sum(1 for e in kept if e.get("parent"))
+    head = (f"# S7 training data: groups against targets\n\nTargets: shares from 100,000 draws of the committed sampler "
+            f"(no model), times the plan's sizes ({balance.READER_SIZE} reader examples, {balance.ANSWER_SIZE} Hinglish "
+            f"answers); answers one third each for when / what time / how much. Rebalancing only cut groups above "
+            f"{balance.CAP}x their target; a group below {balance.GAP}x is a known gap and nothing more was generated "
+            f"for it. Reader tables count the main sentence of each example; the earlier sentences that changes refer to "
+            f"({earlier} kept) are extra examples, not in these counts. Replay examples (plain Qwen answers) are not "
+            f"rebalanced. Code-template sentences (monthly bills and income, written without the 7B) are in these "
+            f"counts, are cut first when a group is over its cap, and are kept to at most {balance.TEMPLATE_SHARE:.0%} "
+            f"of the reader's main sentences: {sum(1 for e in kept if e.get('source') == 'template')} kept.\n\n")
+    gap_text = "**Known gaps**\n\n" + ("\n".join(f"- {g}" for g in gaps) if gaps else "- none") + "\n"
+    return kept, cut1 + cut2 + cut3 + cut4, head + "\n".join(parts) + "\n" + gap_text, gaps
+
+
 def stage_finish(args) -> None:
     sys.path.insert(0, str(REPO_ROOT))
     from phase9.check_contamination import ContaminationChecker
     examples = reader_examples()
+    first_pool = [r for r in rows("reader_attempts.jsonl") if r["kept"] and r["i"] < FIRST_READER_ATTEMPTS]
     for r in rows("answer_attempts.jsonl"):
         if r["kept"]:
+            field, kind = (r["field"], r["asked_kind"]) if "field" in r else first_run_choice(r["i"], first_pool)
             examples.append({"id": f"a{r['i']}", "stage": "answers", "type": "hinglish_answer", "lang": "hi",
-                             "text": r["question"], "messages": r["messages"]})
+                             "field": field, "asked_kind": kind, "text": r["question"], "messages": r["messages"]})
     for r in rows("replay_answers.jsonl"):
         if r.get("messages"):
             examples.append({"id": f"p{r['i']}", "stage": "replay", "type": "replay", "lang": "en",
@@ -420,22 +509,32 @@ def stage_finish(args) -> None:
     for e in examples:
         hits = checker.check_text(e["text"])
         (flagged if hits else clean).append({**e, "contamination": hits} if hits else e)
+    clean, cut, tables, gaps = rebalance(clean)
+    (OUT / "balanced_dropped.jsonl").write_text("".join(json.dumps({"id": e["id"], "type": e["type"]}) + "\n" for e in cut), encoding="utf-8")
     rng = random.Random(SEED)
     rng.shuffle(clean)
     n_val = max(1, len(clean) // 20)
     val, train = clean[:n_val], clean[n_val:]
     for name, part in (("train.jsonl", train), ("val.jsonl", val), ("contaminated_dropped.jsonl", flagged)):
         (OUT / name).write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in part), encoding="utf-8")
+    # stratified checks (owner, 5 Dec): the builder's 100 has at least 2 from every group, the owner's 20 has 2 from
+    # every family; the two samples share no example
     pool = [e for e in clean if e["stage"] in ("reader", "answers")]
-    picks = rng.sample(pool, min(120, len(pool)))
-    (OUT / "check_builder_100.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in picks[:100]), encoding="utf-8")
-    (OUT / "check_owner_20.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in picks[100:120]), encoding="utf-8")
+    builder = balance.stratified(pool, balance.stratum, 100, random.Random(SEED + 1), floor=2)
+    taken = {e["id"] for e in builder}
+    owner = balance.stratified([e for e in pool if e["id"] not in taken], balance.family, 20, random.Random(SEED + 2), floor=2)
+    for name, part in (("check_builder_100.jsonl", builder), ("check_owner_20.jsonl", owner)):
+        (OUT / name).write_text("".join(json.dumps({**e, "group": balance.stratum(e), "family": balance.family(e)},
+                                                   ensure_ascii=False) + "\n" for e in part), encoding="utf-8")
+    (OUT / "DATA_TABLES.md").write_text(tables, encoding="utf-8")
     count = lambda part, key: dict(sorted(__import__("collections").Counter(e[key] for e in part).items()))
     manifest = {
         "built": datetime.now().isoformat(timespec="seconds"), "seed": SEED,
         "eval_texts_checked": len(goal), "contaminated_dropped": len(flagged),
         "train": len(train), "val": len(val), "by_stage": count(clean, "stage"), "by_type": count(clean, "type"),
-        "by_lang": count(clean, "lang"),
+        "by_lang": count(clean, "lang"), "by_source": count([{**e, "source": e.get("source", "model")} for e in clean], "source"),
+        "template_by_type": count([e for e in clean if e.get("source") == "template"], "type"),
+        "balanced_dropped": len(cut), "known_gaps": gaps,
         "reader_attempts": len(rows("reader_attempts.jsonl")), "answer_attempts": len(rows("answer_attempts.jsonl")),
         "sha256": {name: hashlib.sha256((OUT / name).read_bytes()).hexdigest() for name in ("train.jsonl", "val.jsonl")},
     }
@@ -443,17 +542,30 @@ def stage_finish(args) -> None:
     log(f"finish: {json.dumps(manifest)}")
 
 
+def stage_templates(args) -> None:
+    """Monthly bills and income from code templates, no model (chirii/s7/templates.py). Rewrites its file each run."""
+    from chirii.s7 import templates
+    records = templates.make("monthly", args.monthly, SEED + 11) + templates.make("income", args.income, SEED + 12)
+    (OUT / "template_attempts.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
+    kept = collections.Counter(r["type"] for r in records if r["kept"])
+    log(f"templates: kept {dict(kept)} of {len(records)} attempts")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=["reader", "answers", "replayq", "replaya", "finish"])
+    parser.add_argument("stage", choices=["reader", "answers", "replayq", "replaya", "templates", "finish"])
+    parser.add_argument("--monthly", type=int, default=200, help="templates stage: monthly bills to keep")
+    parser.add_argument("--income", type=int, default=150, help="templates stage: income items to keep")
     parser.add_argument("--url", default="http://127.0.0.1:8081/v1")
     parser.add_argument("--model", default="qwen2.5-7b-instruct-q4_k_m")
     parser.add_argument("--target", type=int, default=3000)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--types", default="", help="reader stage only: comma-separated type names to top up")
+    parser.add_argument("--fields", default="", help="answers stage only: ask only these fields (date,time,amount)")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     {"reader": stage_reader, "answers": stage_answers, "replayq": stage_replayq, "replaya": stage_replaya,
-     "finish": stage_finish}[args.stage](args)
+     "templates": stage_templates, "finish": stage_finish}[args.stage](args)
 
 
 if __name__ == "__main__":

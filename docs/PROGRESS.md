@@ -1261,3 +1261,39 @@ format.
 3. **BFCL (bar 5)** needs the BFCL harness, which is not installed either.
 
 Nothing was evaluated; X1, Q1, held-out and F1 were not opened. The owner decides how to go on.
+
+### S7 reader pipeline and runners built (6 December 2026; before any evaluation set is opened)
+
+Owner's decisions (6 Dec): build the S7 reader as PLAN.md describes, add `every_day` and extra times to the store, build
+the X1 and Q1 runners with plain Qwen through the same pipeline, test only on own made-up sentences, commit and push
+before opening any evaluation set, keep plain Qwen (rules first) as the default; GSM8K on Kaggle; BFCL reported as not
+run.
+
+**Built:**
+- `chirii/app/memory/s7_reader.py`: the S7 reader. Qwen gets the trained reader prompt (`chirii/s7/reader.py`) and
+  answers in the S7 JSON. Code checks every value against the sentence: dates, times, amounts and days of the month
+  must be said or follow from it; weekdays only with a word for every week and only days named (or in a named range);
+  `every_day` only with a word for every day; a day of the month only with a word for every month; a part of the day
+  must fit every time ("every night at 10" is 22:00); a routine must repeat; a day or time the rules found must not be
+  left out (not for changes); the kind must not contradict who pays whom ("I owe", "… deni hai" → the person pays;
+  "owes me", "wapas dega", a refund → the person receives; a payment word with nothing owed → not money to receive);
+  a change needs an action, a part payment an amount, a move a new value. If any check fails or the model is down, the
+  rules' reading is used and the card asks the person to check. Person and profile sentences stay with the rules.
+- **Store:** a new `every_day` column (added to old databases on opening); an `every_day` item with no date is listed
+  every day. **Extra times use the existing `other_times` column**, which the app already shows and plans with ("at
+  7:45 am and 1:45 pm"); a second column for the same thing would split them. Changes accept the reader's `part_paid`
+  and `changed` actions.
+- **Setting `CHIRII_READER_MODE`:** `rules_first` (default, today's reader) or `qwen_first` (S7). The model file is
+  whatever llama-server serves; the default stays plain Qwen with the rules first until the bars pass.
+- `chirii/eval/run_s7.py`: X1, Q1 and the S1 no-harm check, one run each per model (`plain`, `s7_q8`, `s7_f16`, and
+  `rules` for the reference column). It stops unless llama-server serves the named file with the SHA-256 recorded in
+  `SOURCES.md`, and unless the system code is committed. X1 is scored on the stored items as CRITERIA says (group C on
+  the earlier item after the change; unchanged values must stay unchanged; a range's end moving with its start is not
+  scored, as the spec's `result` has no `end_date`). The S1 check uses the S6c system (rules first) for both models.
+- Tests: `chirii/tests/test_s7_reader.py`, 53 tests on own sentences. Full suite: 1,052 passed.
+
+**Own-sentence check (development, not a score):** 32 made-up sentences in X1's format
+(`chirii/eval/s7_own_sentences.jsonl`, 8 per group), run through the pipeline. The first run with the fine-tune showed
+four general gaps in the checks (part of the day, a day left out, a routine with no repeat, "… deni hai"), which were
+added with tests; then, once each: fine-tune 26/32 (wrong and not flagged 1), plain Qwen 18/32 (4), rules first 20/32
+(7). These are the builder's own sentences and own golds, too few to mean much; they show that all three paths run.

@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS items (
     other_times   TEXT NOT NULL DEFAULT '[]',
     other_amounts TEXT NOT NULL DEFAULT '[]',
     status        TEXT NOT NULL DEFAULT 'active',
+    every_day     INTEGER NOT NULL DEFAULT 0,
     action        TEXT,
     source        TEXT NOT NULL DEFAULT 'rules',
     needs_review  INTEGER NOT NULL DEFAULT 0,
@@ -81,12 +82,12 @@ CREATE TABLE IF NOT EXISTS vectors (
 """
 LIST_FIELDS = ("weekdays", "dose_times", "other_dates", "other_times", "other_amounts")
 # Columns added after S2; databases made before them get the columns on opening
-ADDED_COLUMNS = {"title": "TEXT", "confirmed": "INTEGER NOT NULL DEFAULT 0"}
+ADDED_COLUMNS = {"title": "TEXT", "confirmed": "INTEGER NOT NULL DEFAULT 0", "every_day": "INTEGER NOT NULL DEFAULT 0"}  # every_day: S7
 EDITABLE = ("kind", "title", "date", "end_date", "time", "amount", "day_of_month", "weekdays")
 KINDS = ("bill", "appointment", "task", "medicine", "routine", "important_date", "exam", "travel", "shift", "income",
          "receivable", "note")
 ITEM_FIELDS = ("kind", "text", "said_on", "date", "end_date", "time", "end_time", "amount", "day_of_month", *LIST_FIELDS, "action",
-               "source", "needs_review")
+               "every_day", "source", "needs_review")
 
 # Words that say nothing about which item an update refers to
 STOP_WORDS = set("""
@@ -304,6 +305,7 @@ class MemoryStore:
         for name in LIST_FIELDS:
             item[name] = json.loads(item[name])
         item["needs_review"] = bool(item["needs_review"])
+        item["every_day"] = bool(item.get("every_day"))
         if item["amount"] is not None:
             item["remaining"] = item["amount"] - item["paid_amount"]
         return item
@@ -385,9 +387,9 @@ class MemoryStore:
         """The earlier item an update refers to, or None if no item clearly matches. Scored by shared key words, with
         meaning-similarity as a smaller second signal."""
         candidates = [item for item in self.items() if item["id"] != exclude and item["kind"] != "update"]
-        if update.action == "paid":
+        if update.action in ("paid", "part_paid"):
             candidates = [c for c in candidates if c["amount"] is not None]
-        elif update.action == "moved":
+        elif update.action in ("moved", "changed"):   # changed, part_paid: S7 reader actions
             candidates = [c for c in candidates if c["date"] or c["time"] or c["day_of_month"]
                           or (update.amount is not None and c["amount"] is not None)]
         if not candidates:
@@ -414,7 +416,7 @@ class MemoryStore:
     def _apply_update(self, update_id: int, update: Item, target: Dict[str, Any]) -> List[Dict[str, Any]]:
         changes: List[Tuple[str, Any, Any]] = []
         new_values: Dict[str, Any] = {}
-        if update.action == "paid":
+        if update.action in ("paid", "part_paid"):
             remaining = target.get("remaining")
             if update.amount is not None and remaining is not None and update.amount < remaining:
                 new_values["paid_amount"] = target["paid_amount"] + update.amount
@@ -483,7 +485,7 @@ class MemoryStore:
         if item["weekdays"]:
             wanted = {WEEKDAYS.index(w) for w in item["weekdays"]}
             yield from (d for d in days if d.weekday() in wanted)
-        if item["kind"] == "medicine" and not item["date"]:
+        if (item["kind"] == "medicine" or item.get("every_day")) and not item["date"]:   # every_day: S7
             yield from days
 
     def agenda(self, start: date, end: date, statuses: Tuple[str, ...] = ("active",)) -> List[Dict[str, Any]]:

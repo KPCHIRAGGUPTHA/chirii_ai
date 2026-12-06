@@ -33,7 +33,7 @@ from chirii.app.formatting import understood
 from chirii.app.llm.client import ChatModel, LLMClient, LLMError
 from chirii.app.logging_setup import configure_logging, log_event
 from chirii.app.memory.embeddings import Embedder, FastEmbedder
-from chirii.app.memory.hybrid import HybridExtractor
+from chirii.app.memory.s7_reader import make_extractor
 from chirii.app.memory.store import MemoryStore
 
 DEMO_USER = "demo"
@@ -99,7 +99,8 @@ def same_origin(request: Request) -> None:
 
 
 def create_app(data_dir: Path, secret: str, embedder: Embedder, model: ChatModel,
-               today: Callable[[], date] = date.today, data_key: Optional[str] = None) -> FastAPI:
+               today: Callable[[], date] = date.today, data_key: Optional[str] = None,
+               reader_mode: str = "rules_first") -> FastAPI:
     app = FastAPI(title="Chirii AI", docs_url=None, redoc_url=None, openapi_url=None,
                   dependencies=[Depends(local_only), Depends(same_origin)])
     key = data_key or secret                          # tests may leave data_key out; the app never does
@@ -151,7 +152,7 @@ def create_app(data_dir: Path, secret: str, embedder: Embedder, model: ChatModel
         with stores_lock:
             s = stores.get(user)
             if s is None or not s.dir.exists():
-                s = stores[user] = MemoryStore(data_dir, user, secret, embedder, extractor=HybridExtractor(model), data_key=key)
+                s = stores[user] = MemoryStore(data_dir, user, secret, embedder, extractor=make_extractor(reader_mode, model), data_key=key)
             return s
 
     @app.get("/")
@@ -317,6 +318,6 @@ def build_default_app() -> FastAPI:
         data_dir=settings.data_dir, secret=settings.secret_key,
         embedder=FastEmbedder(settings.embed_model, settings.embed_cache_dir),
         model=LLMClient(settings.llm_base_url, settings.llm_model, settings.llm_api_key, settings.llm_timeout_seconds),
-        data_key=settings.data_key,
+        data_key=settings.data_key, reader_mode=settings.reader_mode,
     )
 

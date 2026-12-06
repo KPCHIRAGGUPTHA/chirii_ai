@@ -1,0 +1,46 @@
+{
+  "setup": {
+    "model": "s7_q8",
+    "model_file": "chirii-s7-q8_0.gguf",
+    "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+    "head": "8adacd592d945c8083770d7f789c276a6e1cfd31",
+    "temperature": 0,
+    "set": "own",
+    "reader_mode": "qwen_first"
+  },
+  "by_group": {
+    "R": {
+      "right": 5,
+      "of": 8,
+      "wrong_not_flagged": 1,
+      "hinglish_right": 1,
+      "hinglish_of": 3
+    },
+    "C": {
+      "right": 8,
+      "of": 8,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 1,
+      "hinglish_of": 1
+    },
+    "K": {
+      "right": 5,
+      "of": 8,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 0,
+      "hinglish_of": 1
+    },
+    "M": {
+      "right": 8,
+      "of": 8,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 1,
+      "hinglish_of": 1
+    }
+  },
+  "right": 26,
+  "of": 32,
+  "wrong_not_flagged_RCK": 1,
+  "wrong_not_flagged_M": 0,
+  "model_readings_rejected": 8
+}

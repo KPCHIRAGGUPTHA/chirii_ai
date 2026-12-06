@@ -141,7 +141,8 @@ class Item:
     other_dates: List[str] = field(default_factory=list)
     other_times: List[str] = field(default_factory=list)
     other_amounts: List[int] = field(default_factory=list)
-    action: Optional[str] = None      # updates only: paid, moved or cancelled
+    action: Optional[str] = None      # updates only: paid, moved or cancelled (S7 reader also: changed, part_paid, done)
+    every_day: bool = False           # S7: every day / every night / daily / roz (set by the S7 reader only)
     keep_time: bool = False           # updates only: "same time"
     source: str = "rules"             # rules, model (Qwen filled what the rules missed), or rules after a rejected model reply
     needs_review: bool = False        # the app should ask the user to check this item

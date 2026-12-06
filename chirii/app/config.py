@@ -5,7 +5,7 @@ Chirii AI settings, read from environment variables or a .env file. Secrets neve
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5-1.5b-instruct-q8_0"
     llm_api_key: str = Field("", repr=False)
     llm_timeout_seconds: float = 60.0
+    # S7: how sentences are read. rules_first: the rules, Qwen only when they give up (HybridExtractor), the default
+    # until every S7 bar passes. qwen_first: the S7 reader (Qwen reads every sentence, code checks, the rules' reading
+    # with a check card when a check fails). Which model file is served (plain or fine-tuned) is llama-server's -m.
+    reader_mode: Literal["rules_first", "qwen_first"] = "rules_first"
 
     embed_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     # Where fastembed keeps the downloaded embedding model. Ignored by git.

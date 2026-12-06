@@ -10,6 +10,9 @@ Kaggle.
 1. On kaggle.com: **Datasets → New Dataset**, name it `chirii-s7-data`, visibility **Private**.
 2. Upload exactly these three files from `C:\dev\chirii_ai\chirii\data\s7\`: `train.jsonl`, `val.jsonl`,
    `manifest.json`. The notebook stops if their SHA-256 differs from the manifest.
+3. The notebook finds the files itself: Kaggle mounts a dataset under a longer path than
+   `/kaggle/input/chirii-s7-data` (run 1 stopped at cell 3, "manifest not found"), so cell 2 sets
+   `DATA = next(p.parent for p in Path("/kaggle/input").rglob("manifest.json"))`.
 
 ## 2. Run the notebook
 

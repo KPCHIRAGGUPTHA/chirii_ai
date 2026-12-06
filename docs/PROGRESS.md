@@ -1226,3 +1226,12 @@ builder found that "Mess fee cancel, mat jaana" ("don't go") makes no sense for 
 
 **Note for the S7 report:** Hinglish answers are not trained this round, so the Q1 bar (≥ 17/20, 0 invented) may not
 improve. **The bar stays as written.** Nothing is trained.
+
+### S7 Kaggle run 1: setup fix (6 December 2026; no training settings changed)
+
+Run 1 stopped at cell 3 after about 60 s with "manifest not found": Kaggle mounts an uploaded dataset under a longer path
+than `/kaggle/input/chirii-s7-data`. The owner changed the `DATA` line in the Kaggle notebook to
+`DATA = next(p.parent for p in Path("/kaggle/input").rglob("manifest.json"))`. The same line is now in
+`chirii/gpu/s7/s7_lora.ipynb` (cell 2), and `RUN_ON_KAGGLE.md` explains it. This changes only where the notebook looks
+for the files. The SHA-256 check against the manifest, the data and every training setting (LoRA r 16, alpha 32,
+dropout 0.05, lr 1e-4, 2 epochs, fp16) are unchanged. Nothing was trained in run 1.

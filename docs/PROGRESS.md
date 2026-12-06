@@ -1235,3 +1235,29 @@ than `/kaggle/input/chirii-s7-data`. The owner changed the `DATA` line in the Ka
 `chirii/gpu/s7/s7_lora.ipynb` (cell 2), and `RUN_ON_KAGGLE.md` explains it. This changes only where the notebook looks
 for the files. The SHA-256 check against the manifest, the data and every training setting (LoRA r 16, alpha 32,
 dropout 0.05, lr 1e-4, 2 epochs, fp16) are unchanged. Nothing was trained in run 1.
+
+### S7 training done; bars not yet run (6 December 2026)
+
+**Training (owner, Kaggle Version 2, T4 x2, about 90 min):** 576 steps, train loss 0.067, eval loss 0.0595 after
+epoch 1 and 0.0558 after epoch 2. Settings as fixed (LoRA r 16, alpha 32, dropout 0.05, lr 1e-4, 2 epochs, fp16, seed
+20261204). The report's `data_sha256` matches `manifest.json` for both files. `train_report.json` is in
+`chirii/results/s7/`; the SHA-256 of the f16 GGUF, the Q8_0 and the report are in `chirii/data/SOURCES.md`. The Q8_0
+was made on this laptop with `llama-quantize` b12359 (3,093,669,184 → 1,646,572,864 bytes, 9 s).
+
+**Smoke test (not an eval):** the Q8_0 loads in llama-server and answers two made-up sentences in the reader's JSON
+format.
+
+**Why the bars were not run today.** Running them "exactly as written" needs three things that do not exist yet:
+1. **The S7 reader in the app.** PLAN.md (S7) says the fine-tune reads every sentence, code validates, and the rules'
+   reading is used with a check card when validation fails, with the item store extended to the new fields
+   (`every_day`, `extra_times`, the change actions), "built and tested on own examples before any evaluation set is
+   run". The app today still runs rules first and Qwen only as a fallback, with the old prompt, and the store has no
+   `every_day` or `extra_times`. X1 (bar 1), Q1 (bar 2), the S1 no-harm check (bar 3) and the Q8_0-vs-f16 check
+   (bar 6) all run through that pipeline, and bar 1 needs plain Qwen as the reader in the same pipeline. No runner
+   for X1 or Q1 exists yet either (only `x1_scoring.py`).
+2. **GSM8K (bar 4)** is set as lm-evaluation-harness 0.4.13, 0-shot, chat template, greedy, 256 new tokens, the
+   December GPU job's settings, on the same machine and day for both models. lm-eval, transformers and torch are not
+   installed on the laptop, and 2 × 1,319 questions on this CPU would take many hours.
+3. **BFCL (bar 5)** needs the BFCL harness, which is not installed either.
+
+Nothing was evaluated; X1, Q1, held-out and F1 were not opened. The owner decides how to go on.

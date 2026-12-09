@@ -101,3 +101,14 @@ def test_f1_problems_are_reported(tmp_path):
 def test_the_held_out_file_is_still_checked_as_before(tmp_path):
     from chirii.eval.check_heldout_format import set_for
     assert set_for(tmp_path / "heldout_tasks.jsonl") == "heldout"
+
+
+def test_f2_and_q2_use_the_specs_they_were_copied_from(tmp_path):
+    """S7b: F2 is written from F1's spec and Q2 from Q1's, so they are checked the same way."""
+    from chirii.eval.check_heldout_format import set_for
+    assert set_for(tmp_path / "f2_tasks.jsonl") == "f1"
+    assert set_for(tmp_path / "s7_q2.jsonl") == "q1"
+    assert set_for(tmp_path / "s7_q1.jsonl") == "q1"
+    path = tmp_path / "f2_tasks.jsonl"
+    path.write_text("\n".join(json.dumps(t, ensure_ascii=False) for t in twenty()) + "\n", encoding="utf-8")
+    assert check(path, set_for(path)) == ([], [])

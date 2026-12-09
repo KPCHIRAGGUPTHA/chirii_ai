@@ -1345,3 +1345,24 @@ items per group, one standard error is about 9 points. X1 and Q1 have now been r
 - **BFCL (bar 5): not run**, as the owner decided on 6 December (S7 does not change tool calling).
 
 `chirii/results/s7/S7_BARS.md` now says this instead of "waiting".
+
+## S7b – One retry decided, scored only on new sets (owner, 9 December 2026)
+
+**Decisions** (recorded in `chirii/PLAN.md` "S7b" and `chirii/CRITERIA.md` "S7b" before any S7b set or data exists):
+- **One retry, S7b,** with three changes. First, more training data for groups K and C, as types: the direction of
+  money, keep-ready, receivables, "instead" and part payments. Second, stronger code checks, so that a wrong reading is
+  flagged instead of saved. The 6 unflagged errors are analysed by type, and each fix is a general rule tested on the
+  builder's own examples. Third, Hinglish answers are back in the training data, with questions from code templates
+  and a stricter answer check.
+- **Same seven bars as S7,** on new sets: **X2** in place of X1, and **Q2** in place of Q1. GSM8K is run for S7b.
+- **F2,** 20 end-to-end tasks, is run once with plain Qwen and once with S7b, with no decision attached. F2 for the
+  first fine-tune is recorded as dropped.
+- **Deadline:** S7b done by 24 December, or S7 stops and plain Qwen stays. O1 starts on 26 December. Its tests and
+  bars may be written in parallel.
+
+**Done today:** the specs for the fresh sessions. `chirii/eval/S7B_EVAL_SPEC.md` (X2 and Q2) is X1/Q1's spec, and
+`chirii/eval/F2_SPEC.md` is F1's spec, with only the names and files changed. The format checks now accept the new
+files: `python -m chirii.eval.check_s7_eval x2` and
+`python -m chirii.eval.check_heldout_format chirii/eval/f2_tasks.jsonl`, with tests.
+
+**Next:** the owner runs the three fresh sessions. Meanwhile, the builder works on the code checks (b).

@@ -5,8 +5,10 @@ owner's (chirii/CRITERIA.md, "Held-out set: authorship, freeze and scoring").
 
     python -m chirii.eval.check_heldout_format [path]
     python -m chirii.eval.check_heldout_format chirii/eval/f1_tasks.jsonl     # the fresh set F1 (S6b)
+    python -m chirii.eval.check_heldout_format chirii/eval/f2_tasks.jsonl     # the fresh set F2 (S7b)
 
-A file whose name starts with "f1" is checked as F1 (20 tasks, F-01 … F-20, the mix in chirii/eval/F1_SPEC.md);
+A file whose name starts with "f1" or "f2" is checked as a 20-task fresh set (F-01 … F-20, the mix in
+chirii/eval/F1_SPEC.md; F2_SPEC.md is the same spec); one starting with "s7_q" as Q1 or Q2 (20 Hinglish questions);
 any other file as the held-out set (30 tasks, H-01 … H-30).
 
 Errors mean the marker or the runner cannot use a task as written. Warnings point at rules a right answer could not
@@ -180,9 +182,12 @@ SETS = {
 
 
 def set_for(path: Path) -> str:
-    """f1_tasks.jsonl is checked as F1, s7_q1.jsonl as Q1; anything else as the held-out set."""
+    """f1_tasks.jsonl and f2_tasks.jsonl are checked as F1 (F2 has the same spec, S7b); s7_q1.jsonl and s7_q2.jsonl as
+    Q1 (Q2 has the same spec); anything else as the held-out set."""
     name = path.name.lower()
-    return "f1" if name.startswith("f1") else "q1" if name.startswith("s7_q1") else "heldout"
+    if name.startswith(("f1", "f2")):
+        return "f1"
+    return "q1" if name.startswith(("s7_q1", "s7_q2")) else "heldout"
 
 
 def check(path: Path, name: str = "heldout") -> Tuple[List[str], List[str]]:

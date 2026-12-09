@@ -334,3 +334,20 @@ not ask the person to check it.
 **The two sets are not independent.** Q1 reuses about 15 X1 sentences in its memories, so a reader error on one of those
 sentences can fail both an X1 sentence and a Q1 question. The X1 and Q1 results are reported side by side with this
 caveat, and are not treated as two separate pieces of evidence.
+
+### S7b: one retry (owner, 9 December 2026, recorded before X2, Q2, F2 or any S7b data exist)
+
+- **S7's result stands.** Bars 1 and 2 failed on 6 December, and plain Qwen stays (`chirii/results/s7/S7_BARS.md`).
+  GSM8K was not run for that model, because the verdict was already decided, and BFCL was not run, as decided on
+  6 December. X1 and Q1 have been run and are never used as a score again. F2 for the first fine-tune is dropped,
+  because it was not written before that training.
+- **One retry, S7b**, with the changes listed in `chirii/PLAN.md` (S7b), decided before any S7b test set exists.
+- **Bars: the seven S7 bars above, unchanged, applied once**, with **X2 in place of X1 and Q2 in place of Q1**, using
+  the same X1 scoring rule and marker. Plain Qwen is the reader in the same new pipeline. Bar 3 uses the S1 no-harm
+  check as before. **GSM8K (bar 4) is run** for S7b, with the settings above. BFCL (bar 5) is reported as not run
+  unless the owner decides otherwise. The fine-tune ships only if every bar passes.
+- **X2, Q2 and F2** are written by fresh sessions from `chirii/eval/S7B_EVAL_SPEC.md` and `chirii/eval/F2_SPEC.md`.
+  The owner reviews and commits them before the S7b training data's contamination check and before any S7b training.
+- **F2** runs once with plain Qwen and once with S7b, task by task, and is reported per type with the noise caveat.
+  **No decision is attached.**
+- **Deadline:** if S7b's bars are not all run and reported by 24 December 2026, S7 stops and plain Qwen stays.

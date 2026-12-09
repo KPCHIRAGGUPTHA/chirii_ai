@@ -1,9 +1,11 @@
 """
-Format check for S7's evaluation sets (chirii/eval/S7_EVAL_SPEC.md). It reads `s7_x1.jsonl` and `s7_q1.jsonl` and
-reports whether they match the spec and what the S7 evaluation reads. It never changes the files: their content is the
+Format check for S7's evaluation sets (chirii/eval/S7_EVAL_SPEC.md). It reads `s7_x1.jsonl` and `s7_q1.jsonl` (or,
+with `x2`, S7b's `s7_x2.jsonl` and `s7_q2.jsonl`, written from the same spec in S7B_EVAL_SPEC.md) and reports whether
+they match the spec and what the S7 evaluation reads. It never changes the files: their content is the
 task writer's and the owner's (as for the held-out set).
 
-    python -m chirii.eval.check_s7_eval [folder]
+    python -m chirii.eval.check_s7_eval [folder]        # X1 and Q1
+    python -m chirii.eval.check_s7_eval x2 [folder]     # X2 and Q2 (S7b)
 
 Errors mean the evaluation cannot use an entry as written. Warnings point at things the owner should look at (a gold
 value that the sentence doesn't seem to say, a group below its minimum count); they are judged by the owner.
@@ -189,9 +191,17 @@ def check_x1(path: Path) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
-def main(argv: List[str]) -> int:
+def files(argv: List[str]) -> Tuple[Path, Path]:
+    """The X and Q files to check: X1 and Q1 by default, X2 and Q2 with `x2` first."""
+    n = "1"
+    if argv and argv[0].lower() in ("x1", "x2"):
+        n, argv = argv[0][1], argv[1:]
     folder = Path(argv[0]) if argv else FOLDER
-    x1, q1 = folder / "s7_x1.jsonl", folder / "s7_q1.jsonl"
+    return folder / f"s7_x{n}.jsonl", folder / f"s7_q{n}.jsonl"
+
+
+def main(argv: List[str]) -> int:
+    x1, q1 = files(argv)
     total = 0
     for path, run in ((x1, check_x1), (q1, lambda p: check_tasks(p, "q1"))):
         if not path.exists():

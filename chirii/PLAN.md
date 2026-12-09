@@ -71,6 +71,7 @@ fixes, then S7, then O1/O2. The held-out run at `s6-final` stays the result for 
 | S6b | Fix the 8 code-caused held-out failures **by cause**; measured on a new fresh 20-task set | done 4 Dec (`s6b-final`, F1 13/20) |
 | S6c | The 4 code-caused F1 gaps and the name side effect; runners record the memories given (no score) | done 4 Dec (`s6c-final`) |
 | S7 | Qwen (LoRA) reads every sentence into a memory, rules validate; Hinglish questions (revised 4 Dec, for approval) | **starts now**: 4 – 24 Dec |
+| S7b | One retry after S7 failed bars 1 and 2 (owner, 9 Dec): more K and C data, stronger code checks, Hinglish answers; scored only on new sets X2, Q2 (and F2, no decision) | 9 – 24 Dec; not done by 24 Dec → S7 stops, plain Qwen stays |
 | O1 | Reminders and a daily brief, in the app; an optional Windows notification | from 26 Dec |
 | O2 | Documents: upload PDF or text, answer only from them | from 26 Dec |
 | O3 | Calendar export (`.ics`) and encrypted data export and import | Jan |
@@ -226,6 +227,64 @@ held-out 2).
 - **Swappable in config:** a setting chooses plain or fine-tuned (and the reader mode: rules-first or Qwen-first).
 - **Rollback:** the plain Q8_0 file stays untouched. Rolling back is one setting and a server restart, and a test
   checks that both start. The pendrive backup gets the new GGUF and its checksum.
+
+### S7b: one retry, scored only on new sets (owner, 9 December 2026)
+
+**Why.** The first fine-tune failed bars 1 (X1) and 2 (Q1) on 6 December, so plain Qwen stays
+(`chirii/results/s7/S7_BARS.md`, `docs/PROGRESS.md`). It read 65/80 X1 sentences right against plain Qwen's 44, but
+6 of 60 wrong readings in R, C and K were saved without a check (limit 2), group K was 11/20 and Q1 was 11/20. The plan
+allows one retry. The owner decided it on 9 December, before X2, Q2, F2 or any S7b data existed.
+
+**Changes (decided now, nothing else changes):**
+
+- **(a) More training data for groups K and C, as types:** the direction of money (the person owes, is owed, or
+  receives), money to keep ready or pay on the spot, receivables, "instead" changes and part payments. It is made the
+  same way as S7's data: types sampled by code with code-fixed values, sentences worded by the 7B writer, the same
+  verifier, never copied from any evaluation set.
+- **(b) Stronger code checks, so that a wrong reading is flagged, not saved.** The 6 unflagged wrong readings in X1 are
+  analysed by type. X1 has been run and is never scored again, so reading its results to find causes is allowed. Each
+  fix is a general rule for its cause, tested on the builder's own new examples, never on X1's sentences. The checks
+  apply to every reader (plain Qwen, the fine-tune and the rules), as now.
+- **(c) Hinglish answers back in the training data:** questions made from code templates, each answer accepted only
+  if it passes the stricter answer check.
+- **Training settings:** as for S7 (LoRA r 16, alpha 32, dropout 0.05, lr 1e-4, 2 epochs, fp16, Kaggle), unless the
+  owner changes them at the review before training. The training run is the one retry the plan allows.
+
+**New evaluation sets, written before any S7b training, each by a fresh session from a spec:**
+
+| Set | Spec | What | Use |
+| :--- | :--- | :--- | :--- |
+| X2 | `chirii/eval/S7B_EVAL_SPEC.md` (X1's spec, names changed) | 80 sentences, groups R, C, K, M | Bar 1 |
+| Q2 | same file | 20 Hinglish questions | Bar 2 |
+| F2 | `chirii/eval/F2_SPEC.md` (F1's spec, names changed) | 20 end-to-end tasks | Run once with plain Qwen and S7b; reported, no decision |
+
+The fresh session sees only its spec, the builder checks the format only, and the owner reviews and commits each set
+before the S7b data's contamination check and before training. The contamination check
+(`phase9/check_contamination.py`) adds X2, Q2 and F2 to every set it already checks, and must report 0 before training.
+
+**F2 for the first fine-tune is dropped.** It was meant to be written before training, and it was not.
+
+**Bars:** the same seven as S7 (`chirii/CRITERIA.md`, "S7b"), on X2 and Q2, with plain Qwen as the reader in the
+same pipeline. GSM8K is run on Kaggle for S7b. BFCL is not run, as for S7, and the owner decides.
+
+**Order:**
+
+1. Record S7's result (done 9 Dec).
+2. The owner runs the three fresh sessions. The builder checks the format, and the owner reviews and commits X2, Q2
+   and F2.
+3. The builder works on (b), the code checks, with its own tests. This doesn't need the new sets and can start at once.
+4. The builder makes the (a) and (c) data, runs the contamination check (0 needed), and does the builder's check of
+   100. The owner checks 20.
+5. **STOP: the owner reviews everything before S7b training.**
+6. The owner trains on Kaggle. Q8_0 is made and its SHA-256 recorded. The code is frozen and tagged `s7b-final`.
+7. Every bar runs once: X2, Q2, the S1 no-harm check, Q8_0 against f16, all tests, and GSM8K on Kaggle. F2 runs once
+   with each model.
+
+**Proposed for the owner (F2's two systems):** plain Qwen on the system that ships today (`rules_first`), and S7b on
+the same frozen code with `qwen_first`. Each task runs once per system, and F2 is reported per type, as F1 was.
+
+**Deadline:** S7b is done (every bar run and reported) by **24 December**. If not, S7 stops and plain Qwen stays.
+O1 starts on 26 December either way. Its development tests and bars may be written alongside S7b.
 
 ### O1: reminders and daily brief (from 26 Dec)
 

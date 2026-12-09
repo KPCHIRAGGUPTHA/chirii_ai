@@ -103,3 +103,11 @@ def test_without_paid_amount_the_part_payment_would_be_invented():
     del task["memory"][1]["item"]["paid_amount"]
     task["rules"] = {"must_include": [{"text": ["dhobi"]}]}
     assert not score_task(task, "Aapne dhobi ko abhi tak ₹600 diye hain.")["passed"]
+
+
+def test_x2_option_checks_the_s7b_files(tmp_path):
+    from chirii.eval.check_s7_eval import FOLDER, files
+    assert files([]) == (FOLDER / "s7_x1.jsonl", FOLDER / "s7_q1.jsonl")
+    assert files(["x2"]) == (FOLDER / "s7_x2.jsonl", FOLDER / "s7_q2.jsonl")
+    assert files(["x2", str(tmp_path)]) == (tmp_path / "s7_x2.jsonl", tmp_path / "s7_q2.jsonl")
+    assert files([str(tmp_path)]) == (tmp_path / "s7_x1.jsonl", tmp_path / "s7_q1.jsonl")

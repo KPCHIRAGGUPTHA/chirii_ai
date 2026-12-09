@@ -1337,3 +1337,11 @@ items per group, one standard error is about 9 points. X1 and Q1 have now been r
 3 December they are never used as a score again.
 
 **Next:** the owner's decisions on S7 (9 December) are recorded in the following entries.
+
+### S7: GSM8K and BFCL for the first fine-tune (owner, 9 December 2026)
+
+- **GSM8K (bar 4): not run** for this model. Bars 1 and 2 had already decided the verdict, so no GSM8K result could
+  change it. GSM8K will be run for any retry, under the same rule (`chirii/gpu/s7/RUN_GSM8K_ON_KAGGLE.md`).
+- **BFCL (bar 5): not run**, as the owner decided on 6 December (S7 does not change tool calling).
+
+`chirii/results/s7/S7_BARS.md` now says this instead of "waiting".

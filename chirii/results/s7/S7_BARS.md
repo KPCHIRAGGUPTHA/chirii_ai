@@ -27,7 +27,7 @@ Model readings rejected by the code checks (rules' reading used, card asks to ch
 | 1 | X1 | see above | per group | **FAIL** |
 | 2 | Q1 | fine-tune 11/20, invented 0 (plain 9/20, invented 0) | ≥ 17/20, invented 0 | **FAIL** |
 | 3 | S1 no-harm (S6c system) | plain 47/50, fine-tune 46/50; lost 1, gained 0, net loss 1, McNemar p = 1.0 | net loss ≤ 2, not significant | pass |
-| 4 | GSM8K (1,319) | waiting for the owner's Kaggle run | within 2 points | — |
+| 4 | GSM8K (1,319) | not run (owner, 9 Dec): verdict already decided by bars 1 and 2; GSM8K will be run for any retry | within 2 points | — |
 | 5 | BFCL | not run (owner, 6 Dec: S7 does not change tool calling); the owner decides | within 2 points | — |
 | 6 | Q8_0 vs f16 | X1 65 vs 66; Q1 11 vs 11 | within 1 task | pass |
 | 7 | All tests | 1052 passed | pass unchanged | pass |

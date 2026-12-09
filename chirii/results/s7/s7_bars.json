@@ -51,7 +51,7 @@
     },
     "4 GSM8K": {
       "pass": null,
-      "status": "waiting for the owner's Kaggle run"
+      "status": "not run (owner, 9 Dec): verdict already decided by bars 1 and 2; GSM8K will be run for any retry"
     },
     "5 BFCL": {
       "pass": null,

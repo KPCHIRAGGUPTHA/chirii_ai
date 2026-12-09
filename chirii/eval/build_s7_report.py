@@ -1,7 +1,8 @@
 """
 The S7 bars (chirii/CRITERIA.md, "S7: bars and how X1 is scored"), from the run summaries in chirii/results/s7/.
 Writes chirii/results/s7/S7_BARS.md and s7_bars.json. GSM8K (bar 4) is read from gsm8k/gsm8k_report.json when the
-owner has brought it back from Kaggle; until then it is "waiting". BFCL (bar 5) is not run (owner, 6 Dec).
+owner has brought it back from Kaggle. For this model it was not run (owner, 9 Dec): the verdict was already decided by
+bars 1 and 2, and GSM8K will be run for any retry. BFCL (bar 5) is not run (owner, 6 Dec).
 
     python -m chirii.eval.build_s7_report --tests "1052 passed"
 """
@@ -60,7 +61,8 @@ def main() -> None:
         bars["4 GSM8K"] = {"pass": rep["passes"], "plain": rep["plain"]["score"], "fine_tune": rep["s7"]["score"],
                            "difference_points": rep["difference_points"], "paired": rep["paired"]}
     else:
-        bars["4 GSM8K"] = {"pass": None, "status": "waiting for the owner's Kaggle run"}
+        bars["4 GSM8K"] = {"pass": None, "status": "not run (owner, 9 Dec): verdict already decided by bars 1 and 2; "
+                                                      "GSM8K will be run for any retry"}
     # bar 5: BFCL
     bars["5 BFCL"] = {"pass": None, "status": "not run (owner, 6 Dec: S7 does not change tool calling); the owner decides"}
     # bar 6: Q8_0 within 1 task of f16

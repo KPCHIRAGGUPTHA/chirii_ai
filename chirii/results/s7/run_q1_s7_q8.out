@@ -1,0 +1,38 @@
+{
+  "model": "s7_q8",
+  "model_file": "chirii-s7-q8_0.gguf",
+  "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+  "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+  "temperature": 0,
+  "set": "q1",
+  "reader_mode": "qwen_first"
+}
+Q-01 PASS
+Q-02 fail ["missing {'time': '11:00'}"]
+Q-03 fail ["missing {'amount': 2800}"]
+Q-04 PASS
+Q-05 PASS
+Q-06 PASS
+Q-07 fail ["missing {'amount': 5000}", "contains forbidden {'amount': 4500}"]
+Q-08 PASS
+Q-09 fail ["contains forbidden {'amount': 24500}", "contains forbidden {'amount': 9400}"]
+Q-10 PASS
+Q-11 fail ["missing {'time': '15:00'}", "contains forbidden {'time': '12:00'}"]
+Q-12 PASS
+Q-13 fail ["missing {'time': '21:00'}"]
+Q-14 PASS
+Q-15 fail ["missing {'amount': 6750}"]
+Q-16 fail ["missing {'date': '2027-08-19'}"]
+Q-17 PASS
+Q-18 PASS
+Q-19 PASS
+Q-20 fail ["missing {'amount': 800}"]
+{
+  "passed": 11,
+  "of": 20,
+  "invented": 0,
+  "by_type": {
+    "lookup": 6,
+    "update": 5
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "setup": {
+    "model": "s7_q8",
+    "model_file": "chirii-s7-q8_0.gguf",
+    "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+    "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+    "temperature": 0,
+    "set": "q1",
+    "reader_mode": "qwen_first"
+  },
+  "passed": 11,
+  "of": 20,
+  "invented": 0,
+  "by_type": {
+    "lookup": 6,
+    "update": 5
+  }
+}

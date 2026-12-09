@@ -1,0 +1,18 @@
+{
+  "setup": {
+    "model": "s7_f16",
+    "model_file": "chirii-s7-f16.gguf",
+    "model_sha256": "3ce6751f4d1ca68bec87c6542a8b918502ad7a6565aa04414c8bbed2a969776e",
+    "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+    "temperature": 0,
+    "set": "q1",
+    "reader_mode": "qwen_first"
+  },
+  "passed": 11,
+  "of": 20,
+  "invented": 0,
+  "by_type": {
+    "lookup": 6,
+    "update": 5
+  }
+}

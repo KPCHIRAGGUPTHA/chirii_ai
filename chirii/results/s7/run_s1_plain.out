@@ -1,0 +1,69 @@
+{
+  "model": "plain",
+  "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+  "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+  "temperature": 0,
+  "set": "s1",
+  "reader_mode": "rules_first"
+}
+S1-01 PASS
+S1-02 PASS
+S1-03 PASS
+S1-04 PASS
+S1-05 PASS
+S1-06 PASS
+S1-07 PASS
+S1-08 PASS
+S1-09 PASS
+S1-10 PASS
+S1-11 PASS
+S1-12 fail
+S1-13 PASS
+S1-14 fail
+S1-15 PASS
+S1-16 PASS
+S1-17 PASS
+S1-18 PASS
+S1-19 PASS
+S1-20 PASS
+S1-21 PASS
+S1-22 PASS
+S1-23 PASS
+S1-24 PASS
+S1-25 PASS
+S1-26 PASS
+S1-27 PASS
+S1-28 PASS
+S1-29 fail
+S1-30 PASS
+S1-31 PASS
+S1-32 PASS
+S1-33 PASS
+S1-34 PASS
+S1-35 PASS
+S1-36 PASS
+S1-37 PASS
+S1-38 PASS
+S1-39 PASS
+S1-40 PASS
+S1-41 PASS
+S1-42 PASS
+S1-43 PASS
+S1-44 PASS
+S1-45 PASS
+S1-46 PASS
+S1-47 PASS
+S1-48 PASS
+S1-49 PASS
+S1-50 PASS
+H-1 PASS
+H-2 PASS
+H-3 PASS
+H-4 PASS
+H-5 PASS
+{
+  "passed": 47,
+  "of": 50,
+  "invented": 0
+}

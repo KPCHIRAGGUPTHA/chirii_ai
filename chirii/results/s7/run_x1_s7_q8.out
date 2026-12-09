@@ -1,0 +1,126 @@
+{
+  "model": "s7_q8",
+  "model_file": "chirii-s7-q8_0.gguf",
+  "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+  "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+  "temperature": 0,
+  "set": "x1",
+  "reader_mode": "qwen_first"
+}
+X-01 right 
+X-02 right 
+X-03 right 
+X-04 right 
+X-05 right 
+X-06 right 
+X-07 WRONG ['type'] 
+X-08 right 
+X-09 right 
+X-10 right 
+X-11 right 
+X-12 right 
+X-13 right 
+X-14 right 
+X-15 WRONG ['type', 'times', 'every_day'] flagged
+X-16 right 
+X-17 right 
+X-18 right 
+X-19 right 
+X-20 right 
+X-21 right 
+X-22 WRONG ['not read as a change'] flagged
+X-23 right 
+X-24 right 
+X-25 right 
+X-26 right 
+X-27 right 
+X-28 WRONG ['not read as a change'] flagged
+X-29 WRONG ['not read as a change'] flagged
+X-30 right 
+X-31 WRONG ['action part_paid', 'amount', 'status changed'] 
+X-32 right 
+X-33 right 
+X-34 right 
+X-35 right 
+X-36 right 
+X-37 right flagged
+X-38 right flagged
+X-39 right 
+X-40 right 
+X-41 WRONG ['type'] flagged
+X-42 right 
+X-43 WRONG ['type'] flagged
+X-44 WRONG ['type', 'amount'] flagged
+X-45 right 
+X-46 WRONG ['type', 'amount'] flagged
+X-47 WRONG ['type', 'date'] 
+X-48 WRONG ['type', 'amount'] flagged
+X-49 right 
+X-50 right 
+X-51 WRONG ['type'] 
+X-52 right 
+X-53 right flagged
+X-54 WRONG ['type', 'date'] 
+X-55 right 
+X-56 right flagged
+X-57 right 
+X-58 right 
+X-59 WRONG ['date'] 
+X-60 right 
+X-61 right 
+X-62 right 
+X-63 right 
+X-64 right 
+X-65 right 
+X-66 right 
+X-67 right flagged
+X-68 right 
+X-69 right flagged
+X-70 right 
+X-71 right 
+X-72 right flagged
+X-73 right 
+X-74 right flagged
+X-75 right 
+X-76 right 
+X-77 right 
+X-78 right 
+X-79 right 
+X-80 right 
+{
+  "by_group": {
+    "R": {
+      "right": 18,
+      "of": 20,
+      "wrong_not_flagged": 1,
+      "hinglish_right": 5,
+      "hinglish_of": 5
+    },
+    "C": {
+      "right": 16,
+      "of": 20,
+      "wrong_not_flagged": 1,
+      "hinglish_right": 2,
+      "hinglish_of": 5
+    },
+    "K": {
+      "right": 11,
+      "of": 20,
+      "wrong_not_flagged": 4,
+      "hinglish_right": 2,
+      "hinglish_of": 5
+    },
+    "M": {
+      "right": 20,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 5,
+      "hinglish_of": 5
+    }
+  },
+  "right": 65,
+  "of": 80,
+  "wrong_not_flagged_RCK": 6,
+  "wrong_not_flagged_M": 0,
+  "model_readings_rejected": 16
+}

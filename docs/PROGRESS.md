@@ -1297,3 +1297,43 @@ run.
 four general gaps in the checks (part of the day, a day left out, a routine with no repeat, "… deni hai"), which were
 added with tests; then, once each: fine-tune 26/32 (wrong and not flagged 1), plain Qwen 18/32 (4), rules first 20/32
 (7). These are the builder's own sentences and own golds, too few to mean much; they show that all three paths run.
+
+### S7 bars run once (6 December 2026): keep plain Qwen
+
+Each bar was run once on 6 December, as written in `chirii/CRITERIA.md` ("S7: bars and how X1 is scored"). The runs
+used the S7 reader pipeline at `8b409ab`, plain Qwen and the fine-tune as the reader in the same pipeline, and the
+rules-first system for reference. Report: `chirii/results/s7/S7_BARS.md`; replies and summaries per run in
+`chirii/results/s7/`.
+
+**Verdict: plain Qwen2.5-1.5B-Instruct stays, with the rules first, as today.** The fine-tune ships only if every
+bar passes, and bars 1 (X1) and 2 (Q1) failed.
+
+| # | Test | Fine-tune (Q8_0) | Plain Qwen | Bar | |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | X1, group R | 18/20 | 8/20 | ≥ 17 and ≥ plain + 5 | pass |
+| 1 | X1, group C | 16/20 | 12/20 | ≥ 17 and ≥ plain + 5 | fail |
+| 1 | X1, group K | 11/20 | 7/20 | ≥ 17 and ≥ plain + 5 | fail |
+| 1 | X1, group M | 20/20 | 17/20 | ≥ plain − 1 | pass |
+| 1 | Wrong and not flagged, R + C + K | 6/60 | 4/60 | ≤ 2 | **fail** |
+| 1 | Wrong and not flagged, M | 0/20 | 3/20 | ≤ 1 | pass |
+| 2 | Q1 (20 Hinglish questions) | 11/20, invented 0 | 9/20, invented 0 | ≥ 17, invented 0 | **fail** |
+| 3 | S1 no-harm check (S6c system) | 46/50 | 47/50 | net loss ≤ 2, McNemar not significant | pass (lost 1, p = 1.0) |
+| 6 | Q8_0 against f16 | X1 65, Q1 11 | — | within 1 task (f16: X1 66, Q1 11) | pass |
+| 7 | All tests | 1,052 passed | — | pass unchanged | pass |
+
+GSM8K (bar 4) and BFCL (bar 5) are recorded in the next entry.
+
+**What the fine-tune did gain.** Over all 80 X1 sentences it read 65 right against plain Qwen's 44 (rules first: 49).
+On group R's Hinglish sentences it read 5/5 against plain Qwen's 0/5. The code checks rejected 16 of its 80 readings
+(plain Qwen: 60), so far more of its readings were usable. These gains are real but were not enough for the bars.
+
+**The main failure is safety, not the score.** On groups R, C and K together, 6 of the fine-tune's wrong readings
+were saved without the card asking the person to check (limit 2). A wrong item that isn't flagged is the most harmful
+kind of error for this product, so even a higher score would not justify shipping with it. Group K (who pays whom,
+keep-ready, money to receive) was the weakest, at 11/20.
+
+**Caveats.** X1 and Q1 are not independent: Q1 reuses about 15 X1 sentences in its memories (`CRITERIA.md`). With 20
+items per group, one standard error is about 9 points. X1 and Q1 have now been run and seen, so under the rule from
+3 December they are never used as a score again.
+
+**Next:** the owner's decisions on S7 (9 December) are recorded in the following entries.

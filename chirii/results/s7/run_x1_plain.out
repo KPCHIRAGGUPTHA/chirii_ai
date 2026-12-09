@@ -1,0 +1,126 @@
+{
+  "model": "plain",
+  "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+  "head": "8b409ab61216b1e894a620b8b167b7e1d53af930",
+  "temperature": 0,
+  "set": "x1",
+  "reader_mode": "qwen_first"
+}
+X-01 WRONG ['type', 'every_day'] flagged
+X-02 WRONG ['type', 'every_day'] flagged
+X-03 right flagged
+X-04 right flagged
+X-05 WRONG ['type', 'date', 'weekdays'] flagged
+X-06 right flagged
+X-07 WRONG ['type', 'weekdays'] flagged
+X-08 right flagged
+X-09 right flagged
+X-10 WRONG ['date', 'day_of_month'] flagged
+X-11 WRONG ['every_day'] flagged
+X-12 WRONG ['type'] flagged
+X-13 right flagged
+X-14 WRONG ['type', 'date', 'end_date'] flagged
+X-15 WRONG ['type', 'times', 'every_day'] flagged
+X-16 WRONG ['type', 'every_day'] flagged
+X-17 WRONG ['type', 'every_day'] flagged
+X-18 right flagged
+X-19 WRONG ['type'] flagged
+X-20 right flagged
+X-21 WRONG ['not read as a change'] flagged
+X-22 WRONG ['not read as a change'] flagged
+X-23 right 
+X-24 WRONG ['not read as a change'] flagged
+X-25 WRONG ['not read as a change'] flagged
+X-26 right flagged
+X-27 WRONG ['not read as a change'] flagged
+X-28 right 
+X-29 WRONG ['not read as a change'] flagged
+X-30 right flagged
+X-31 WRONG ['not read as a change'] flagged
+X-32 right flagged
+X-33 right flagged
+X-34 WRONG ['not read as a change'] flagged
+X-35 right flagged
+X-36 right flagged
+X-37 right flagged
+X-38 right flagged
+X-39 right 
+X-40 right flagged
+X-41 WRONG ['type'] flagged
+X-42 WRONG ['type', 'amount'] flagged
+X-43 WRONG ['type'] flagged
+X-44 WRONG ['type', 'amount'] flagged
+X-45 WRONG ['type'] 
+X-46 WRONG ['type', 'amount'] flagged
+X-47 WRONG ['type', 'amount'] flagged
+X-48 WRONG ['type', 'amount'] flagged
+X-49 WRONG ['type'] flagged
+X-50 WRONG ['type'] flagged
+X-51 WRONG ['type'] 
+X-52 right flagged
+X-53 right flagged
+X-54 right flagged
+X-55 right 
+X-56 right flagged
+X-57 right 
+X-58 right flagged
+X-59 WRONG ['type'] 
+X-60 WRONG ['type'] 
+X-61 right flagged
+X-62 right 
+X-63 right 
+X-64 right 
+X-65 right flagged
+X-66 right flagged
+X-67 right flagged
+X-68 right flagged
+X-69 right flagged
+X-70 right flagged
+X-71 right flagged
+X-72 right flagged
+X-73 right 
+X-74 right flagged
+X-75 WRONG ['type'] 
+X-76 right flagged
+X-77 WRONG ['type'] 
+X-78 right flagged
+X-79 right flagged
+X-80 WRONG ['type'] 
+{
+  "by_group": {
+    "R": {
+      "right": 8,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 0,
+      "hinglish_of": 5
+    },
+    "C": {
+      "right": 12,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 1,
+      "hinglish_of": 5
+    },
+    "K": {
+      "right": 7,
+      "of": 20,
+      "wrong_not_flagged": 4,
+      "hinglish_right": 2,
+      "hinglish_of": 5
+    },
+    "M": {
+      "right": 17,
+      "of": 20,
+      "wrong_not_flagged": 3,
+      "hinglish_right": 5,
+      "hinglish_of": 5
+    }
+  },
+  "right": 44,
+  "of": 80,
+  "wrong_not_flagged_RCK": 4,
+  "wrong_not_flagged_M": 3,
+  "model_readings_rejected": 60
+}

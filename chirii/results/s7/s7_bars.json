@@ -1,0 +1,319 @@
+{
+  "bars": {
+    "1 X1": {
+      "pass": false,
+      "groups": {
+        "R": {
+          "fine_tune": 18,
+          "plain": 8,
+          "at_least_17": true,
+          "5_better": true
+        },
+        "C": {
+          "fine_tune": 16,
+          "plain": 12,
+          "at_least_17": false,
+          "5_better": false
+        },
+        "K": {
+          "fine_tune": 11,
+          "plain": 7,
+          "at_least_17": false,
+          "5_better": false
+        }
+      },
+      "M": {
+        "fine_tune": 20,
+        "plain": 17,
+        "no_more_than_1_worse": true
+      },
+      "wrong_not_flagged": {
+        "RCK": 6,
+        "M": 0,
+        "pass": false
+      }
+    },
+    "2 Q1": {
+      "pass": false,
+      "fine_tune": 11,
+      "invented": 0,
+      "plain": 9
+    },
+    "3 S1 no-harm": {
+      "pass": true,
+      "plain": 47,
+      "fine_tune": 46,
+      "of": 50,
+      "lost": 1,
+      "gained": 0,
+      "net_loss": 1,
+      "p": 1.0
+    },
+    "4 GSM8K": {
+      "pass": null,
+      "status": "waiting for the owner's Kaggle run"
+    },
+    "5 BFCL": {
+      "pass": null,
+      "status": "not run (owner, 6 Dec: S7 does not change tool calling); the owner decides"
+    },
+    "6 Q8_0 vs f16": {
+      "pass": true,
+      "X1": {
+        "q8_0": 65,
+        "f16": 66
+      },
+      "Q1": {
+        "q8_0": 11,
+        "f16": 11
+      }
+    },
+    "7 tests": {
+      "pass": true,
+      "result": "1052 passed"
+    }
+  },
+  "verdict": "KEEP plain Qwen (rules first): bar(s) 1 X1, 2 Q1 failed. The ship rule needs every bar.",
+  "x1": {
+    "plain": {
+      "setup": {
+        "model": "plain",
+        "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+        "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+        "head": "8b409ab61216b1e894a620b8b167b7e1d53af930",
+        "temperature": 0,
+        "set": "x1",
+        "reader_mode": "qwen_first"
+      },
+      "by_group": {
+        "R": {
+          "right": 8,
+          "of": 20,
+          "wrong_not_flagged": 0,
+          "hinglish_right": 0,
+          "hinglish_of": 5
+        },
+        "C": {
+          "right": 12,
+          "of": 20,
+          "wrong_not_flagged": 0,
+          "hinglish_right": 1,
+          "hinglish_of": 5
+        },
+        "K": {
+          "right": 7,
+          "of": 20,
+          "wrong_not_flagged": 4,
+          "hinglish_right": 2,
+          "hinglish_of": 5
+        },
+        "M": {
+          "right": 17,
+          "of": 20,
+          "wrong_not_flagged": 3,
+          "hinglish_right": 5,
+          "hinglish_of": 5
+        }
+      },
+      "right": 44,
+      "of": 80,
+      "wrong_not_flagged_RCK": 4,
+      "wrong_not_flagged_M": 3,
+      "model_readings_rejected": 60
+    },
+    "s7_q8": {
+      "setup": {
+        "model": "s7_q8",
+        "model_file": "chirii-s7-q8_0.gguf",
+        "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "x1",
+        "reader_mode": "qwen_first"
+      },
+      "by_group": {
+        "R": {
+          "right": 18,
+          "of": 20,
+          "wrong_not_flagged": 1,
+          "hinglish_right": 5,
+          "hinglish_of": 5
+        },
+        "C": {
+          "right": 16,
+          "of": 20,
+          "wrong_not_flagged": 1,
+          "hinglish_right": 2,
+          "hinglish_of": 5
+        },
+        "K": {
+          "right": 11,
+          "of": 20,
+          "wrong_not_flagged": 4,
+          "hinglish_right": 2,
+          "hinglish_of": 5
+        },
+        "M": {
+          "right": 20,
+          "of": 20,
+          "wrong_not_flagged": 0,
+          "hinglish_right": 5,
+          "hinglish_of": 5
+        }
+      },
+      "right": 65,
+      "of": 80,
+      "wrong_not_flagged_RCK": 6,
+      "wrong_not_flagged_M": 0,
+      "model_readings_rejected": 16
+    },
+    "s7_f16": {
+      "setup": {
+        "model": "s7_f16",
+        "model_file": "chirii-s7-f16.gguf",
+        "model_sha256": "3ce6751f4d1ca68bec87c6542a8b918502ad7a6565aa04414c8bbed2a969776e",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "x1",
+        "reader_mode": "qwen_first"
+      },
+      "by_group": {
+        "R": {
+          "right": 18,
+          "of": 20,
+          "wrong_not_flagged": 1,
+          "hinglish_right": 5,
+          "hinglish_of": 5
+        },
+        "C": {
+          "right": 16,
+          "of": 20,
+          "wrong_not_flagged": 1,
+          "hinglish_right": 2,
+          "hinglish_of": 5
+        },
+        "K": {
+          "right": 12,
+          "of": 20,
+          "wrong_not_flagged": 4,
+          "hinglish_right": 3,
+          "hinglish_of": 5
+        },
+        "M": {
+          "right": 20,
+          "of": 20,
+          "wrong_not_flagged": 0,
+          "hinglish_right": 5,
+          "hinglish_of": 5
+        }
+      },
+      "right": 66,
+      "of": 80,
+      "wrong_not_flagged_RCK": 6,
+      "wrong_not_flagged_M": 0,
+      "model_readings_rejected": 15
+    },
+    "rules": {
+      "setup": {
+        "model": "rules",
+        "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+        "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "x1",
+        "reader_mode": "rules_first"
+      },
+      "by_group": {
+        "R": {
+          "right": 8,
+          "of": 20,
+          "wrong_not_flagged": 8,
+          "hinglish_right": 0,
+          "hinglish_of": 5
+        },
+        "C": {
+          "right": 13,
+          "of": 20,
+          "wrong_not_flagged": 0,
+          "hinglish_right": 0,
+          "hinglish_of": 5
+        },
+        "K": {
+          "right": 12,
+          "of": 20,
+          "wrong_not_flagged": 5,
+          "hinglish_right": 3,
+          "hinglish_of": 5
+        },
+        "M": {
+          "right": 16,
+          "of": 20,
+          "wrong_not_flagged": 1,
+          "hinglish_right": 4,
+          "hinglish_of": 5
+        }
+      },
+      "right": 49,
+      "of": 80,
+      "wrong_not_flagged_RCK": 13,
+      "wrong_not_flagged_M": 1,
+      "model_readings_rejected": 0
+    }
+  },
+  "q1": {
+    "plain": {
+      "setup": {
+        "model": "plain",
+        "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+        "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "q1",
+        "reader_mode": "qwen_first"
+      },
+      "passed": 9,
+      "of": 20,
+      "invented": 0,
+      "by_type": {
+        "lookup": 4,
+        "update": 5
+      }
+    },
+    "s7_q8": {
+      "setup": {
+        "model": "s7_q8",
+        "model_file": "chirii-s7-q8_0.gguf",
+        "model_sha256": "e55d4487fcda55e5f3225e8735e4184d1007ede5b0d095c482a7e98bfac8b305",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "q1",
+        "reader_mode": "qwen_first"
+      },
+      "passed": 11,
+      "of": 20,
+      "invented": 0,
+      "by_type": {
+        "lookup": 6,
+        "update": 5
+      }
+    },
+    "s7_f16": {
+      "setup": {
+        "model": "s7_f16",
+        "model_file": "chirii-s7-f16.gguf",
+        "model_sha256": "3ce6751f4d1ca68bec87c6542a8b918502ad7a6565aa04414c8bbed2a969776e",
+        "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+        "temperature": 0,
+        "set": "q1",
+        "reader_mode": "qwen_first"
+      },
+      "passed": 11,
+      "of": 20,
+      "invented": 0,
+      "by_type": {
+        "lookup": 6,
+        "update": 5
+      }
+    }
+  }
+}

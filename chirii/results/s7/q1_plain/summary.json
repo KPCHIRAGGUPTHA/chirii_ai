@@ -1,0 +1,18 @@
+{
+  "setup": {
+    "model": "plain",
+    "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+    "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+    "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+    "temperature": 0,
+    "set": "q1",
+    "reader_mode": "qwen_first"
+  },
+  "passed": 9,
+  "of": 20,
+  "invented": 0,
+  "by_type": {
+    "lookup": 4,
+    "update": 5
+  }
+}

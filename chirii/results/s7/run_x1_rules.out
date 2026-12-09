@@ -1,0 +1,126 @@
+{
+  "model": "rules",
+  "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+  "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+  "temperature": 0,
+  "set": "x1",
+  "reader_mode": "rules_first"
+}
+X-01 WRONG ['type', 'every_day'] 
+X-02 WRONG ['type', 'every_day'] 
+X-03 right 
+X-04 right 
+X-05 WRONG ['type', 'date', 'weekdays'] 
+X-06 right 
+X-07 WRONG ['type', 'weekdays'] 
+X-08 right 
+X-09 right 
+X-10 WRONG ['date', 'day_of_month'] 
+X-11 WRONG ['every_day'] 
+X-12 WRONG ['type'] flagged
+X-13 right 
+X-14 WRONG ['date', 'end_date'] flagged
+X-15 WRONG ['type', 'times', 'every_day'] flagged
+X-16 WRONG ['type', 'every_day'] 
+X-17 WRONG ['type', 'every_day'] 
+X-18 right 
+X-19 WRONG ['type'] flagged
+X-20 right 
+X-21 right 
+X-22 WRONG ['not read as a change'] flagged
+X-23 right 
+X-24 right 
+X-25 WRONG ['not read as a change'] flagged
+X-26 right 
+X-27 WRONG ['not read as a change'] flagged
+X-28 WRONG ['not read as a change'] flagged
+X-29 WRONG ['not read as a change'] flagged
+X-30 right 
+X-31 WRONG ['not read as a change'] flagged
+X-32 right 
+X-33 right 
+X-34 WRONG ['not read as a change'] flagged
+X-35 right 
+X-36 right 
+X-37 right 
+X-38 right 
+X-39 right 
+X-40 right 
+X-41 WRONG ['type'] 
+X-42 WRONG ['type', 'amount'] flagged
+X-43 WRONG ['type'] 
+X-44 WRONG ['type'] flagged
+X-45 right 
+X-46 WRONG ['type'] flagged
+X-47 right flagged
+X-48 WRONG ['type', 'amount'] 
+X-49 WRONG ['type'] 
+X-50 WRONG ['type'] 
+X-51 right 
+X-52 right 
+X-53 right 
+X-54 right 
+X-55 right 
+X-56 right 
+X-57 right 
+X-58 right 
+X-59 right 
+X-60 right 
+X-61 right 
+X-62 right 
+X-63 right 
+X-64 right 
+X-65 right 
+X-66 WRONG ['type'] flagged
+X-67 WRONG ['type'] flagged
+X-68 right 
+X-69 right 
+X-70 right 
+X-71 right 
+X-72 right 
+X-73 right 
+X-74 right 
+X-75 WRONG ['type'] 
+X-76 right 
+X-77 right 
+X-78 right 
+X-79 WRONG ['type'] flagged
+X-80 right 
+{
+  "by_group": {
+    "R": {
+      "right": 8,
+      "of": 20,
+      "wrong_not_flagged": 8,
+      "hinglish_right": 0,
+      "hinglish_of": 5
+    },
+    "C": {
+      "right": 13,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 0,
+      "hinglish_of": 5
+    },
+    "K": {
+      "right": 12,
+      "of": 20,
+      "wrong_not_flagged": 5,
+      "hinglish_right": 3,
+      "hinglish_of": 5
+    },
+    "M": {
+      "right": 16,
+      "of": 20,
+      "wrong_not_flagged": 1,
+      "hinglish_right": 4,
+      "hinglish_of": 5
+    }
+  },
+  "right": 49,
+  "of": 80,
+  "wrong_not_flagged_RCK": 13,
+  "wrong_not_flagged_M": 1,
+  "model_readings_rejected": 0
+}

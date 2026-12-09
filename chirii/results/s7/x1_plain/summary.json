@@ -1,0 +1,46 @@
+{
+  "setup": {
+    "model": "plain",
+    "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+    "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+    "head": "8b409ab61216b1e894a620b8b167b7e1d53af930",
+    "temperature": 0,
+    "set": "x1",
+    "reader_mode": "qwen_first"
+  },
+  "by_group": {
+    "R": {
+      "right": 8,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 0,
+      "hinglish_of": 5
+    },
+    "C": {
+      "right": 12,
+      "of": 20,
+      "wrong_not_flagged": 0,
+      "hinglish_right": 1,
+      "hinglish_of": 5
+    },
+    "K": {
+      "right": 7,
+      "of": 20,
+      "wrong_not_flagged": 4,
+      "hinglish_right": 2,
+      "hinglish_of": 5
+    },
+    "M": {
+      "right": 17,
+      "of": 20,
+      "wrong_not_flagged": 3,
+      "hinglish_right": 5,
+      "hinglish_of": 5
+    }
+  },
+  "right": 44,
+  "of": 80,
+  "wrong_not_flagged_RCK": 4,
+  "wrong_not_flagged_M": 3,
+  "model_readings_rejected": 60
+}

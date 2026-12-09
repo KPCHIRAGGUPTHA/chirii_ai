@@ -1,0 +1,38 @@
+{
+  "model": "plain",
+  "model_file": "qwen2.5-1.5b-instruct-q8_0.gguf",
+  "model_sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+  "head": "22b03cd540bcf54cbd64c26285e385037f37fe10",
+  "temperature": 0,
+  "set": "q1",
+  "reader_mode": "qwen_first"
+}
+Q-01 PASS
+Q-02 fail ["missing {'time': '11:00'}"]
+Q-03 PASS
+Q-04 PASS
+Q-05 PASS
+Q-06 PASS
+Q-07 fail ["missing {'amount': 5000}", "contains forbidden {'amount': 4500}"]
+Q-08 fail ["missing {'date': '2027-12-15'}"]
+Q-09 PASS
+Q-10 fail ["missing {'date': '2027-06-15'}"]
+Q-11 fail ["missing {'time': '15:00'}", "contains forbidden {'time': '12:00'}"]
+Q-12 fail ["missing {'amount': 7000}"]
+Q-13 fail ["missing {'time': '21:00'}"]
+Q-14 PASS
+Q-15 fail ["missing {'amount': 6750}"]
+Q-16 fail ["missing {'date': '2027-08-19'}", "contains forbidden {'date': '2027-08-28'}"]
+Q-17 fail ["missing {'date': '2027-05-03'}"]
+Q-18 PASS
+Q-19 PASS
+Q-20 fail ["missing {'amount': 800}"]
+{
+  "passed": 9,
+  "of": 20,
+  "invented": 0,
+  "by_type": {
+    "lookup": 4,
+    "update": 5
+  }
+}

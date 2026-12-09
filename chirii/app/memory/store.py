@@ -135,6 +135,14 @@ def keywords(text: str) -> set:
     return out
 
 
+def over_payment(update: Item, target: Dict[str, Any]) -> bool:
+    """S7b: a part payment ("part_paid", the S7 reader's action) of more than the item still owes. Paying exactly what
+    is left is a full payment and is applied."""
+    remaining = target.get("remaining")
+    return (update.action == "part_paid" and update.amount is not None and remaining is not None
+            and update.amount > remaining)
+
+
 def validate_field(name: str, value: Any) -> Any:
     """Checks one user-edited value; returns it cleaned, or raises ValueError."""
     if value in ("", None):
@@ -335,6 +343,12 @@ class MemoryStore:
             result["candidates"] = candidates
             if target is None:
                 self._set_status(item_id, "unlinked")
+            elif over_payment(parsed, target):
+                # S7b: a part payment bigger than what is still owed is not applied (it would mark the item paid);
+                # it is kept unlinked and the card asks the person to check
+                self._set_status(item_id, "unlinked")
+                with self._write() as db:
+                    db.execute("UPDATE items SET needs_review = 1 WHERE id = ?", (item_id,))
             else:
                 result["linked_to"] = target["id"]
                 result["changes"] = self._apply_update(item_id, parsed, target)

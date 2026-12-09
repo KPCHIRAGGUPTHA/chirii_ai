@@ -1366,3 +1366,46 @@ files: `python -m chirii.eval.check_s7_eval x2` and
 `python -m chirii.eval.check_heldout_format chirii/eval/f2_tasks.jsonl`, with tests.
 
 **Next:** the owner runs the three fresh sessions. Meanwhile, the builder works on the code checks (b).
+
+### S7b (b): stronger code checks (9 December 2026)
+
+**The six unflagged errors, by cause.** These are the first fine-tune's six wrong readings in groups R, C and K that
+were saved without the card asking the person to check. X1 has been run and is never scored again, so the owner
+allowed its results to be read to find causes.
+
+| Cause | X1 items | What went wrong |
+| :--- | :--- | :--- |
+| A. A change with no words for it | X-31, X-47, X-54 | X-31: a raised amount ("fees badha di, ab 5000") read as a part payment of ₹5,000, which marked the ₹4,500 bill **paid**. X-47: a new debt someone will return ("baaki hai, 15 tareekh ko dega") read as a part payment. X-54: a new visit ("kal 3 baje aayega") read as a move. Both were saved as stray changes and lost their date |
+| B. A kind that contradicts the sentence | X-07, X-51 | Something that comes Mon–Sat saved as an appointment instead of a routine; FD interest "credited" saved as money someone owes |
+| C. A bare day in the wrong month | X-59 | "by 20th of this month", said on 6 May, read as 20 June. The old check allowed this month or next for a bare day |
+
+**Fixes, each a general rule** (`chirii/app/memory/s7_reader.py`). When a check fails, the rules' reading is used and
+the card asks the person to check, as before.
+- **A:** each change needs its own words. Paid and part paid need a payment word ("paid", "pay kiya", "bhar diye",
+  "de diya", "lauta diye", "part payment"). Moved and changed need a word for a change ("now", "ab", "instead",
+  "revised", "badha", "postponed", "ki jagah", "pehle wala din", "time wahi"). Cancelled needs a word for cancelling.
+- **B:** money credited (salary, pension, stipend) is income unless someone owes it to the person. A thing that repeats
+  every week or every day, with no date of its own, is not an appointment or a task.
+- **C:** a bare day of the month is the next such day, or the one in the month the sentence names ("next month",
+  "agle mahine", "is mahine"). A month that has no such day is skipped.
+- **Store** (`chirii/app/memory/store.py`): a part payment bigger than what is still owed is no longer applied, so it
+  can't mark the item paid. It is kept unlinked, and the card asks the person to check. Paying exactly what is left
+  still pays the item.
+
+**Measured** (`python -m chirii.s7.analyse_checks`):
+- **False rejections:** the new checks reject **0 of the 3,859** gold readings in the S7 training data.
+- **The six X1 errors:** each would now be caught (X-07 and X-51 by cause B, X-31 and X-47 by "no payment word", X-54
+  by "no word for a change", X-59 by cause C). This only shows the checks catch these readings, not how X1 would score
+  now: X1 is not rerun.
+- **Tests:** `chirii/tests/test_s7b_checks.py` has 32 tests on the builder's own sentences, both ways for each cause.
+  The full suite passes: 1,086 tests.
+
+**Limits:**
+- The word lists were widened until the training data passed. The first version rejected 21 Hinglish change
+  sentences, such as "din wahi, time …" and "pehle wala din cancel". Wordings outside the training data may still be
+  rejected. A rejected reading falls back to the rules' reading, which can lower the score but never saves a wrong
+  item unflagged.
+- No check was added for "done": none of the six errors needed one.
+- The default reader (`rules_first`) is unchanged.
+
+**Next:** the (a) and (c) training data, after X2, Q2 and F2 are committed, because the contamination check needs them.

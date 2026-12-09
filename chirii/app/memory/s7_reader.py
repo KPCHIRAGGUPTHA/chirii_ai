@@ -9,7 +9,11 @@ S7 reader (chirii/PLAN.md, S7): Qwen reads every sentence into a memory item, an
    - every_day only with words that say it happens every day; a day of the month only with a word for every month;
    - the kind must not contradict a strong signal: a payment word with nothing owed to the person means the person
      pays; "owes me" or money to come back means the person receives; "I owe" means the person pays;
-   - a change must say what it does (an action), and a move or change must give a new value.
+   - a change must say what it does (an action), and a move or change must give a new value;
+   - S7b: each change needs its own words (a payment word for paid and part paid, a word for a change for moved and
+     changed, a word for cancelling); money credited is income unless someone owes it; a thing that repeats weekly or
+     daily with no date is not an appointment or a task; a bare day of the month ("by the 20th") is the next such day,
+     or the one in the month the sentence names ("next month", "is mahine").
 3. If every check passes, Qwen's reading is the item. If any check fails (or the model is unavailable), the rules'
    reading is used and the card asks the person to check (`needs_review`).
 
@@ -55,6 +59,32 @@ INCOME_WORDS = re.compile(r"\b(?:credited|salary|pension|stipend)\b", re.I)
 # the person pays: "I owe", "I have to pay", "mujhe dena hai", "… deni hai", "bharna hai"
 I_OWE = re.compile(r"\bi owe\b|\bi (?:have|need) to (?:pay|return|give)\b|\bmujhe\b.*\b(?:dena|dene|deni|lautana|chukana)\b|"
                    r"\b(?:dena|deni|dene)\s+(?:hai|hain|h|he)\b|\bbhar(?:na|ni|ne)\s+(?:hai|hain|h|he)\b", re.I)
+# S7b (b): the words each change needs, so that a new item is not saved as a change (X1 analysis, PROGRESS 9 Dec).
+# A payment that has happened: "paid", "pay kiye", "bhar diye", "de diya", "500 diye", "lauta diye", "mil gaye".
+PAID_WORDS = re.compile(
+    r"\b(?:paid|payed|pay\s*(?:kar\s*)?(?:kiya|kiye|ki|kar\s*di(?:ya|ye)?|kar\s*diya)|gave|given|transferred|sent|deposited|"
+    r"cleared|settled|returned|repaid|received|got|collected|part[\s-]*payment)\b|\bpay(?:ment)?\s*ho\s*gay\w*|"
+    r"\b(?:de|bhar|chuka|lauta|jama\s*kar|transfer\s*kar|clear\s*kar|return\s*kar|wapas\s*kar|wapas\s*de)\s*(?:diya|diye|di|dia)\b|"
+    r"\b(?:bhare|bhara|bhari|chukaya|chukaye|chukai|lautaye|lautaya|lautai|mil\s*gay[aei]|mile|mila)\b|"
+    r"\d\s*(?:k|rs\.?|rupees?|rupaye|/-)?\s+(?:diya|diye|di|dia)\b", re.I)
+# a new value for an amount, a date or a time: "now", "ab", "instead", "revised", "badha di", "postponed", "ki jagah"
+CHANGE_WORDS = re.compile(
+    r"\b(?:now|ab|abhi|instead|increased?|raised|hiked?|reduced|reduce|decreased|lowered|revised|changed?|corrected|"
+    r"correction|updated?|new|naya|nayi|naye|badh\w*|kam|ghat\w*|actually|galat|wrong|became|moved?|postponed|preponed|"
+    r"shifted|shift|rescheduled?|pushed|delayed|advanced|badal\w*|aage|peeche|khisak\w*|same\s+(?:time|day|date|due date)|"
+    r"jagah|bajaye|not|revis\w*|correct\w*|postpone\w*|prepone\w*|pehle|purane|purana|purani|wahi|nahi|nahin|"
+    r"kar\s*di(?:ya|ye)?|ho\s*gay\w*|cancel\w*)\b", re.I)
+CANCEL_WORDS = re.compile(r"\b(?:cancel\w*|called\s+off|call\s+off|radd|nahi|nahin|nhi|not\s+happening|won'?t\s+happen|"
+                          r"no\s+longer|off|band|skip\w*|drop\w*|mat)\b", re.I)
+CHANGE_NEEDS = {"paid": (PAID_WORDS, "payment word"), "part_paid": (PAID_WORDS, "payment word"),
+                "changed": (CHANGE_WORDS, "word for a change"), "moved": (CHANGE_WORDS, "word for a change"),
+                "cancelled": (CANCEL_WORDS, "word for cancelling")}
+# a bare day of the month ("by the 20th", "15 tareekh ko"): the next such day, or the one in the month the sentence names
+NEXT_MONTH = re.compile(r"\b(?:next|agle|agla|aane\s+wale)\s+(?:month|mahine|mahina)\b", re.I)
+THIS_MONTH = re.compile(r"\b(?:this|is|isi)\s+(?:month|mahine|mahina)\b", re.I)
+MONTH_NAME = re.compile(rf"\b(?:{_M})\b", re.I)
+# kinds that happen once, read for a thing that repeats every week or every day with no date of its own
+ONE_OFF_KINDS = {"appointment", "task"}
 # a word for part of the day, and the clock times it can go with (as in chirii/s7/verify.py)
 DAY_PARTS = [(re.compile(r"\b(morning|subah|savere)\b", re.I), lambda m: 4 * 60 <= m < 12 * 60),
              (re.compile(r"\b(afternoon|dopahar|dopehar)\b", re.I), lambda m: 11 * 60 <= m < 17 * 60),
@@ -83,6 +113,25 @@ def said_dates(text: str, said_on: date) -> Set[date]:
             index = WEEKDAYS.index(name)
             found |= {said_on + timedelta(days=k) for k in range(0, 15) if (said_on + timedelta(days=k)).weekday() == index}
     return found
+
+
+def bare_day_date(day: int, text: str, said_on: date) -> Optional[date]:
+    """The date a bare day of the month means ("by the 20th", "15 tareekh"): in the next month for "next month"; in
+    this month for "this month"; otherwise the next such day on or after the day it was said (skipping a month that has
+    no such day). None when the month the sentence names has no such day."""
+    def after(year: int, month: int) -> tuple:
+        return (year + 1, 1) if month == 12 else (year, month + 1)
+
+    year, month = said_on.year, said_on.month
+    named = bool(NEXT_MONTH.search(text) or THIS_MONTH.search(text))
+    if NEXT_MONTH.search(text) or (not named and day < said_on.day):
+        year, month = after(year, month)
+    for _ in range(1 if named else 3):
+        try:
+            return date(year, month, day)
+        except ValueError:
+            year, month = after(year, month)
+    return None
 
 
 def said_weekdays(text: str) -> Set[str]:
@@ -119,6 +168,13 @@ def check(reply: Dict[str, Any], text: str, said_on: date, rules: Optional[Item]
                 out.append(name)
     if reply.get("date") and reply.get("end_date") and str(reply["end_date"]) < str(reply["date"]):
         out.append("end_date before date")
+    # S7b: a bare day of the month with no month named is the next such day, or the one in the month said
+    if (reply.get("date") and "date" not in out and not MONTH_NAME.search(text) and not MONTHLY_WORDS.search(text)
+            and not DAY_SPAN.search(text)):
+        day = date.fromisoformat(reply["date"])
+        meant = bare_day_date(day.day, text, said_on) if day.day in grounded_days_of_month(text) else None
+        if meant is not None and day != meant:
+            out.append("date: not the month the sentence means")
     times = grounded_times(text)
     for value in [reply.get("time"), *(reply.get("extra_times") or [])]:
         if value and value not in times:
@@ -165,6 +221,12 @@ def check(reply: Dict[str, Any], text: str, said_on: date, rules: Optional[Item]
         out.append("kind: the person owes")
     if kind == "bill" and (OWED_TO_ME.search(text) or INCOME_WORDS.search(text)) and not I_OWE.search(text):
         out.append("kind: money to the person")
+    # S7b: money credited (salary, pension, interest) is income unless someone owes it to the person
+    if kind == "receivable" and INCOME_WORDS.search(text) and not OWED_TO_ME.search(text):
+        out.append("kind: income, nobody owes it")
+    # S7b: something that repeats every week or every day, with no date of its own, is not a one-off kind
+    if kind in ONE_OFF_KINDS and (weekdays or reply.get("every_day")) and not reply.get("date"):
+        out.append(f"kind: a repeat read as {kind}")
     # changes
     action = reply.get("action")
     if kind == "update":
@@ -175,6 +237,12 @@ def check(reply: Dict[str, Any], text: str, said_on: date, rules: Optional[Item]
         elif action in ("moved", "changed") and not any(reply.get(k) not in (None, [], False) for k in
                                                         ("date", "time", "amount", "day_of_month", "weekdays")):
             out.append("a change with no new value")
+        # S7b: each change needs its own words, so that a new item ("udhaar baaki hai, 15 ko dega", "electrician kal
+        # aayega") or a raised amount ("fees badha di, ab 5000") is not saved as a payment or a move
+        if action in CHANGE_NEEDS:
+            pattern, what = CHANGE_NEEDS[action]
+            if not pattern.search(text):
+                out.append(f"{action} with no {what}")
     elif action is not None:
         out.append("action on an item that is not a change")
     return out
